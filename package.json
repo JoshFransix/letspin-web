@@ -1,0 +1,58 @@
+{
+  "name": "spinthewheelsite-dev",
+  "version": "1.0.0",
+  "description": "Dev Web Site Spin The Wheel",
+  "main": "index.js",
+  "scripts": {
+    "start": "set PORT=5050 && react-app-rewired start",
+    "build": "react-app-rewired build",
+    "test": "react-app-rewired test",
+    "eject": "react-scripts eject"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@thirdweb-dev/react": "^4.4.26",
+    "@thirdweb-dev/sdk": "^4.0.52",
+    "ethers": "^5.7.2",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "react-router-dom": "^6.21.1",
+    "react-scripts": "^5.0.1",
+    "react-spring": "^9.7.3",
+    "socket.io-client": "^4.6.0"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.24.0",
+    "@babel/preset-env": "^7.24.0",
+    "@babel/preset-react": "^7.23.3",
+    "@emotion/react": "^11.11.4",
+    "@emotion/styled": "^11.11.5",
+    "@mui/icons-material": "^5.15.15",
+    "@mui/material": "^5.15.14",
+    "assert": "^2.1.0",
+    "autoprefixer": "^10.4.18",
+    "browserify-zlib": "^0.2.0",
+    "https-browserify": "^1.0.0",
+    "postcss": "^8.4.36",
+    "react-app-rewired": "^2.2.1",
+    "stream-browserify": "^3.0.0",
+    "stream-http": "^3.2.0",
+    "styled-components": "^6.1.8",
+    "tailwindcss": "^3.4.1",
+    "url": "^0.11.3"
+  },
+  "browserslist": {
+    "production": [
+      ">0.2%",
+      "not dead",
+      "not op_mini all"
+    ],
+    "development": [
+      "last 1 chrome version",
+      "last 1 firefox version",
+      "last 1 safari version"
+    ]
+  }
+}
