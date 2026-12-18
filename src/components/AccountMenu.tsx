@@ -45,7 +45,8 @@ export function AccountMenu() {
     )
   }
 
-  const item = 'flex w-full items-center rounded-xl px-3 py-2.5 text-left text-sm text-white/85 transition hover:bg-white/[0.06] hover:text-white'
+  const item =
+    'flex w-full items-center rounded-xl px-3 py-2.5 text-left text-sm text-white/85 transition hover:bg-white/[0.06] hover:text-white'
 
   return (
     <div ref={root} className="relative">
@@ -56,7 +57,7 @@ export function AccountMenu() {
       >
         <Identicon address={address} />
         <span className="max-w-[9rem] truncate font-medium">{displayName(nickname, address)}</span>
-        {balance && <span className="tabular hidden font-mono text-xs text-muted sm:inline">{eth(balance.value, 3)}</span>}
+        {balance && <span className="tabular text-muted hidden font-mono text-xs sm:inline">{eth(balance.value, 3)}</span>}
       </button>
 
       <AnimatePresence>
@@ -66,7 +67,7 @@ export function AccountMenu() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -6, scale: 0.97 }}
             transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-            className="glass absolute right-0 z-40 mt-2 w-56 origin-top-right rounded-2xl bg-ink-raised/90 p-1.5"
+            className="glass bg-ink-raised/90 absolute right-0 z-40 mt-2 w-56 origin-top-right rounded-2xl p-1.5"
           >
             <Link to={`/players/${address.toLowerCase()}`} className={item} onClick={() => setMenuOpen(false)}>
               Your games
@@ -89,7 +90,7 @@ export function AccountMenu() {
             >
               Wallet
             </button>
-            <div className="my-1 h-px bg-line" />
+            <div className="bg-line my-1 h-px" />
             <button className={`${item} text-[#ff8a8a]`} onClick={() => disconnect()}>
               Disconnect
             </button>

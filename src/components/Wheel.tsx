@@ -33,7 +33,7 @@ function slicePath(start: number, end: number) {
 
 function landingTarget(current: number, seat: number, size: number, minTravel: number) {
   const slice = 360 / size
-  const jitter = (Math.random() - 0.5) * slice * 0.5
+  const jitter = (Math.random() - 0.5) * slice * 0.3
   const aligned = -((seat + 0.5) * slice + jitter)
   const base = current + minTravel
   return base + ((((aligned - base) % 360) + 360) % 360)
@@ -89,7 +89,7 @@ export function Wheel({ size, players, phase, winnerSeat, highlightSeat, onLande
 
   const slice = 360 / size
   const seats = Array.from({ length: size }, (_, seat) => players.find((player) => player.seat === seat))
-  const avatarSize = size <= 2 ? 46 : size <= 3 ? 40 : size <= 5 ? 32 : 20
+  const avatarSize = size <= 3 ? 32 : size <= 5 ? 26 : 18
   const settled = landed && winnerSeat !== null
 
   return (

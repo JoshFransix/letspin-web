@@ -23,11 +23,20 @@ export function Layout() {
           <Logo />
           <nav className="hidden items-center gap-1 md:flex">
             {NAV.map(({ to, label }) => (
-              <NavLink key={to} to={to} end className="relative rounded-full px-3.5 py-1.5 text-sm text-muted transition hover:text-white aria-[current=page]:text-white">
+              <NavLink
+                key={to}
+                to={to}
+                end
+                className="text-muted relative rounded-full px-3.5 py-1.5 text-sm transition hover:text-white aria-[current=page]:text-white"
+              >
                 {({ isActive }) => (
                   <>
                     {isActive && (
-                      <motion.span layoutId="nav-pill" className="absolute inset-0 rounded-full bg-white/[0.08]" transition={{ type: 'spring', stiffness: 400, damping: 34 }} />
+                      <motion.span
+                        layoutId="nav-pill"
+                        className="absolute inset-0 rounded-full bg-white/[0.08]"
+                        transition={{ type: 'spring', stiffness: 400, damping: 34 }}
+                      />
                     )}
                     <span className="relative">{label}</span>
                   </>
@@ -58,9 +67,14 @@ export function Layout() {
         </AnimatePresence>
       </main>
 
-      <nav className="glass fixed inset-x-3 bottom-3 z-30 flex items-center justify-around rounded-2xl bg-ink-raised/70 p-1.5 md:hidden">
+      <nav className="glass bg-ink-raised/70 fixed inset-x-3 bottom-3 z-30 flex items-center justify-around rounded-2xl p-1.5 md:hidden">
         {NAV.map(({ to, label }) => (
-          <NavLink key={to} to={to} end className="relative flex-1 rounded-xl py-2.5 text-center text-sm text-muted aria-[current=page]:text-white">
+          <NavLink
+            key={to}
+            to={to}
+            end
+            className="text-muted relative flex-1 rounded-xl py-2.5 text-center text-sm aria-[current=page]:text-white"
+          >
             {({ isActive }) => (
               <>
                 {isActive && <motion.span layoutId="tab-pill" className="absolute inset-0 rounded-xl bg-white/[0.08]" />}
@@ -71,7 +85,7 @@ export function Layout() {
         ))}
       </nav>
 
-      <footer className="mx-auto hidden w-full max-w-6xl items-center justify-between px-6 pb-8 text-xs text-muted md:flex">
+      <footer className="text-muted mx-auto hidden w-full max-w-6xl items-center justify-between px-6 pb-8 text-xs md:flex">
         <span>Runs on Sepolia testnet. No real money involved.</span>
         <a href="https://joshfransix.work" className="transition hover:text-white" target="_blank" rel="noreferrer">
           Built by Josh Fransix

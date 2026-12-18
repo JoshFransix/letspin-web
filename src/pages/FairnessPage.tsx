@@ -24,8 +24,9 @@ export function FairnessPage() {
   return (
     <div className="mx-auto max-w-3xl">
       <h1 className="font-display text-4xl font-bold tracking-tight sm:text-5xl">How it stays fair</h1>
-      <p className="mt-4 text-lg text-muted">
-        Let'spin can't choose who wins. Everything that decides a round happens on-chain, and every room links to the transactions that prove it.
+      <p className="text-muted mt-4 text-lg">
+        Let'spin can't choose who wins. Everything that decides a round happens on-chain, and every room links to the transactions that
+        prove it.
       </p>
 
       <ol className="mt-10 space-y-3">
@@ -34,7 +35,7 @@ export function FairnessPage() {
             <span className="font-display text-brand text-3xl font-bold">{String(i + 1).padStart(2, '0')}</span>
             <div>
               <h2 className="font-medium">{step.title}</h2>
-              <p className="mt-1.5 text-sm leading-relaxed text-muted">{step.body}</p>
+              <p className="text-muted mt-1.5 text-sm leading-relaxed">{step.body}</p>
             </div>
           </li>
         ))}
@@ -42,11 +43,17 @@ export function FairnessPage() {
 
       <div className="glass mt-10 rounded-3xl p-6">
         <h2 className="font-medium">About the house players</h2>
-        <p className="mt-2 text-sm leading-relaxed text-muted">
-          So nobody waits forever, a small pool of house wallets fills the open seats once a player has been waiting about 20 seconds. They bet the same
-          amount, go through the same VRF draw and are labelled on every seat. They never open rooms on their own and they're left off the leaderboard.
+        <p className="text-muted mt-2 text-sm leading-relaxed">
+          So nobody waits forever, a small pool of house wallets fills the open seats once a player has been waiting about 20 seconds. They
+          bet the same amount, go through the same VRF draw and are labelled on every seat. They never open rooms on their own and they're
+          left off the leaderboard.
         </p>
-        <a href={etherscan.address(env.contractAddress)} target="_blank" rel="noreferrer" className="mt-5 inline-block font-mono text-sm text-cyan hover:underline">
+        <a
+          href={etherscan.address(env.contractAddress)}
+          target="_blank"
+          rel="noreferrer"
+          className="text-cyan mt-5 inline-block font-mono text-sm hover:underline"
+        >
           View the contract on Etherscan
         </a>
       </div>

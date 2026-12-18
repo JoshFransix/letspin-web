@@ -25,15 +25,15 @@ export function NicknameDialog({ open, onClose, current }: NicknameDialogProps) 
   return (
     <Dialog open={open} onClose={() => !save.busy && onClose()} title="Your nickname">
       <form onSubmit={submit}>
-        <p className="mb-4 text-sm text-muted">Stored on-chain and shown next to your seat in every room you join after this.</p>
+        <p className="text-muted mb-4 text-sm">Stored on-chain and shown next to your seat in every room you join after this.</p>
         <input
           autoFocus
           value={value}
           onChange={(event) => setValue(event.target.value.slice(0, NICKNAME_MAX))}
           placeholder="SpinDoctor"
-          className="h-12 w-full rounded-2xl border border-line bg-white/[0.04] px-4 text-base outline-none transition placeholder:text-white/25 focus:border-pink/60"
+          className="border-line focus:border-pink/60 h-12 w-full rounded-2xl border bg-white/[0.04] px-4 text-base transition outline-none placeholder:text-white/25"
         />
-        <div className="mt-2 flex justify-between text-xs text-muted">
+        <div className="text-muted mt-2 flex justify-between text-xs">
           <span>{save.error ?? ''}</span>
           <span className="tabular">
             {trimmed.length}/{NICKNAME_MAX}

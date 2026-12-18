@@ -9,7 +9,7 @@ import { Sprite } from '../components/ui/Sprite'
 import { Wheel } from '../components/Wheel'
 import { WinBurst } from '../components/WinBurst'
 import { character } from '../game/characters'
-import { payoutFor, roomLabel } from '../game/rooms'
+import { isStalled, payoutFor, roomLabel } from '../game/rooms'
 import { useRoom } from '../hooks/queries'
 import type { Player, Room } from '../lib/api'
 import { env } from '../lib/env'
@@ -22,9 +22,9 @@ export function RoomPage() {
   if (isPending) {
     return (
       <div className="flex flex-col items-center py-24 text-center">
-        <span className="h-10 w-10 animate-spin-slow rounded-full border-2 border-white/10 border-t-pink" />
+        <span className="animate-spin-slow border-t-pink h-10 w-10 rounded-full border-2 border-white/10" />
         <p className="mt-5 font-medium">Finding room #{id} on-chain</p>
-        <p className="mt-1 text-sm text-muted">New seats take a few seconds to show up.</p>
+        <p className="text-muted mt-1 text-sm">New seats take a few seconds to show up.</p>
       </div>
     )
   }
@@ -33,7 +33,7 @@ export function RoomPage() {
     return (
       <div className="py-24 text-center">
         <p className="font-display text-2xl font-semibold">Room #{id} isn't here</p>
-        <p className="mt-2 text-muted">It may not exist yet, or the indexer is still catching up.</p>
+        <p className="text-muted mt-2">It may not exist yet, or the indexer is still catching up.</p>
         <Link to="/" className="mt-6 inline-block">
           <Button variant="glass">Back to the lobby</Button>
         </Link>
@@ -53,6 +53,7 @@ function RoomView({ room }: { room: Room }) {
   const mySeat = room.players.find((player) => player.address === me)?.seat ?? null
   const winner = room.players.find((player) => player.isWinner) ?? null
   const showResult = room.phase === 'settled' && revealed && winner
+  const stalled = isStalled(room)
 
   return (
     <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-12">
@@ -60,7 +61,7 @@ function RoomView({ room }: { room: Room }) {
         <Wheel
           size={room.size}
           players={room.players}
-          phase={room.phase}
+          phase={stalled ? 'waiting' : room.phase}
           winnerSeat={winner?.seat ?? null}
           highlightSeat={mySeat}
           onLanded={() => setRevealed(true)}
@@ -72,7 +73,7 @@ function RoomView({ room }: { room: Room }) {
 
       <div className="min-w-0 space-y-5">
         <header>
-          <p className="font-mono text-xs text-muted">Room #{room.id}</p>
+          <p className="text-muted font-mono text-xs">Room #{room.id}</p>
           <h1 className="font-display mt-1 text-4xl font-bold tracking-tight">{roomLabel(room.size)}</h1>
           <div className="mt-4 flex flex-wrap gap-2 text-sm">
             <Chip label="Bet" value={`${eth(room.betAmount)} ETH`} />
@@ -95,7 +96,7 @@ function RoomView({ room }: { room: Room }) {
             ) : room.phase === 'waiting' ? (
               <Waiting room={room} seated={mySeat !== null} onJoin={() => setJoining(true)} />
             ) : (
-              <Drawing room={room} />
+              <Drawing room={room} stalled={stalled} />
             )}
           </motion.section>
         </AnimatePresence>
@@ -127,13 +128,13 @@ function WheelHub({ room, winner }: { room: Room; winner: Player | null }) {
   }
   if (room.phase === 'waiting') {
     return (
-      <span className="font-display text-2xl font-bold tabular sm:text-3xl">
+      <span className="font-display tabular text-2xl font-bold sm:text-3xl">
         {room.playerCount}
         <span className="text-white/35">/{room.size}</span>
       </span>
     )
   }
-  return <span className="h-8 w-8 animate-spin-slow rounded-full border-2 border-white/10 border-t-amber" />
+  return <span className="animate-spin-slow border-t-amber h-8 w-8 rounded-full border-2 border-white/10" />
 }
 
 function Waiting({ room, seated, onJoin }: { room: Room; seated: boolean; onJoin: () => void }) {
@@ -151,7 +152,7 @@ function Waiting({ room, seated, onJoin }: { room: Room; seated: boolean; onJoin
           transition={{ type: 'spring', stiffness: 120, damping: 20 }}
         />
       </div>
-      <p className="mt-4 text-sm leading-relaxed text-muted">
+      <p className="text-muted mt-4 text-sm leading-relaxed">
         {seated
           ? "You're in. The wheel spins the moment the last seat fills. If nobody else shows up, house players take the open seats after about 20 seconds."
           : 'Grab a seat before it fills. The wheel spins as soon as the room is full.'}
@@ -165,7 +166,19 @@ function Waiting({ room, seated, onJoin }: { room: Room; seated: boolean; onJoin
   )
 }
 
-function Drawing({ room }: { room: Room }) {
+function Drawing({ room, stalled }: { room: Room; stalled: boolean }) {
+  if (stalled) {
+    return (
+      <div>
+        <p className="font-display text-xl font-semibold">This draw never finished</p>
+        <p className="text-muted mt-3 text-sm leading-relaxed">
+          The room filled {room.startedAt ? timeAgo(room.startedAt) : 'a while ago'} and asked Chainlink VRF for a random number, but the
+          answer hasn't arrived. Until it does the contract can't pick a winner, so this pot stays locked.
+        </p>
+        {room.vrfRequestTx && <VrfLink hash={room.vrfRequestTx} />}
+      </div>
+    )
+  }
   return (
     <div>
       <p className="font-display flex items-center gap-3 text-xl font-semibold">
@@ -174,35 +187,49 @@ function Drawing({ room }: { room: Room }) {
           {[0, 1, 2].map((i) => (
             <motion.span
               key={i}
-              className="h-1.5 w-1.5 rounded-full bg-amber"
+              className="bg-amber h-1.5 w-1.5 rounded-full"
               animate={{ opacity: [0.2, 1, 0.2] }}
               transition={{ duration: 1.2, repeat: Infinity, delay: i * 0.2 }}
             />
           ))}
         </span>
       </p>
-      <p className="mt-3 text-sm leading-relaxed text-muted">
-        The room is full and the pot is locked. Chainlink VRF is generating the random number that picks the winner, usually within a minute.
+      <p className="text-muted mt-3 text-sm leading-relaxed">
+        The room is full and the pot is locked. Chainlink VRF is generating the random number that picks the winner, usually within a
+        minute.
       </p>
-      {room.vrfRequestTx && (
-        <a href={etherscan.tx(room.vrfRequestTx)} target="_blank" rel="noreferrer" className="mt-4 inline-block text-sm text-cyan underline-offset-4 hover:underline">
-          See the randomness request
-        </a>
-      )}
+      {room.vrfRequestTx && <VrfLink hash={room.vrfRequestTx} />}
     </div>
+  )
+}
+
+function VrfLink({ hash }: { hash: string }) {
+  return (
+    <a
+      href={etherscan.tx(hash)}
+      target="_blank"
+      rel="noreferrer"
+      className="text-cyan mt-4 inline-block text-sm underline-offset-4 hover:underline"
+    >
+      See the randomness request
+    </a>
   )
 }
 
 function Result({ room, winner, isMe, onPlayAgain }: { room: Room; winner: Player; isMe: boolean; onPlayAgain: () => void }) {
   return (
     <div className="flex items-center gap-5">
-      <motion.div initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ type: 'spring', stiffness: 260, damping: 18 }}>
+      <motion.div
+        initial={{ y: 30, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ type: 'spring', stiffness: 260, damping: 18 }}
+      >
         <Sprite strip={character(winner.character).win} scale={3} fps={9} />
       </motion.div>
       <div className="min-w-0">
-        <p className="text-sm text-muted">{isMe ? 'You won this round' : `${winner.isHouse ? 'The house' : 'Winner'}`}</p>
+        <p className="text-muted text-sm">{isMe ? 'You won this round' : `${winner.isHouse ? 'The house' : 'Winner'}`}</p>
         <p className="font-display truncate text-2xl font-bold">{displayName(winner.nickname, winner.address)}</p>
-        <p className="tabular mt-1 font-mono text-lg text-mint">+{eth(room.payout ?? '0')} ETH</p>
+        <p className="tabular text-mint mt-1 font-mono text-lg">+{eth(room.payout ?? '0')} ETH</p>
         <Button size="sm" className="mt-4" onClick={onPlayAgain}>
           {isMe ? 'Go again' : 'Play the next one'}
         </Button>
@@ -214,8 +241,8 @@ function Result({ room, winner, isMe, onPlayAgain }: { room: Room; winner: Playe
 function Seats({ room, me, revealed }: { room: Room; me?: string; revealed: boolean }) {
   return (
     <section className="glass overflow-hidden rounded-3xl">
-      <h2 className="border-b border-line px-5 py-3.5 text-sm font-medium">Seats</h2>
-      <ul className="divide-y divide-line">
+      <h2 className="border-line border-b px-5 py-3.5 text-sm font-medium">Seats</h2>
+      <ul className="divide-line divide-y">
         <AnimatePresence initial={false}>
           {room.players.map((player) => (
             <motion.li
@@ -232,14 +259,19 @@ function Seats({ room, me, revealed }: { room: Room; me?: string; revealed: bool
                     {displayName(player.nickname, player.address)}
                   </Link>
                   {player.address === me && <Tag className="bg-pink/20 text-pink">you</Tag>}
-                  {player.isHouse && <Tag className="bg-white/[0.08] text-muted">house</Tag>}
+                  {player.isHouse && <Tag className="text-muted bg-white/[0.08]">house</Tag>}
                   {revealed && player.isWinner && <Tag className="bg-mint/15 text-mint">winner</Tag>}
                 </p>
-                <p className="text-xs text-muted">
+                <p className="text-muted text-xs">
                   {character(player.character).name} · {timeAgo(player.joinedAt)}
                 </p>
               </div>
-              <a href={etherscan.tx(player.transactionHash)} target="_blank" rel="noreferrer" className="font-mono text-xs text-muted transition hover:text-white">
+              <a
+                href={etherscan.tx(player.transactionHash)}
+                target="_blank"
+                rel="noreferrer"
+                className="text-muted font-mono text-xs transition hover:text-white"
+              >
                 tx
               </a>
             </motion.li>
@@ -264,7 +296,7 @@ function Trail({ room }: { room: Room }) {
     <section className="glass rounded-3xl p-5">
       <div className="flex items-center justify-between">
         <h2 className="text-sm font-medium">On-chain trail</h2>
-        <Link to="/fairness" className="text-xs text-muted transition hover:text-white">
+        <Link to="/fairness" className="text-muted text-xs transition hover:text-white">
           How this is fair
         </Link>
       </div>

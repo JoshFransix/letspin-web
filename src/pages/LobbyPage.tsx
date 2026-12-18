@@ -5,11 +5,12 @@ import { RoomCard } from '../components/RoomCard'
 import { Sprite } from '../components/ui/Sprite'
 import { Wheel } from '../components/Wheel'
 import { CHARACTERS } from '../game/characters'
-import { roomLabel } from '../game/rooms'
+import { isStalled, roomLabel } from '../game/rooms'
 import { useLobby } from '../hooks/queries'
 
 export function LobbyPage() {
   const { data: lobby, isPending, isError } = useLobby()
+  const spinning = lobby?.spinning.filter((room) => !isStalled(room)) ?? []
 
   return (
     <div className="space-y-14">
@@ -26,7 +27,7 @@ export function LobbyPage() {
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.12, duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-          className="mx-auto mt-5 max-w-xl text-balance text-muted sm:text-lg"
+          className="text-muted mx-auto mt-5 max-w-xl text-balance sm:text-lg"
         >
           Every round is settled on Sepolia with Chainlink VRF, so nobody, us included, can pick the winner. Winner takes 90% of the pot.
         </motion.p>
@@ -50,12 +51,12 @@ export function LobbyPage() {
       </section>
 
       <section>
-        <div className="mb-5 flex items-end justify-between">
+        <div className="mb-5 flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
           <h2 className="font-display text-2xl font-semibold tracking-tight">Rooms</h2>
-          <p className="text-sm text-muted">Waiting alone? A house player sits down after 20 seconds.</p>
+          <p className="text-muted text-sm">Waiting alone? A house player sits down after 20 seconds.</p>
         </div>
         {isError ? (
-          <p className="glass rounded-3xl p-6 text-sm text-muted">Couldn't reach the game server. Retrying in the background.</p>
+          <p className="glass text-muted rounded-3xl p-6 text-sm">Couldn't reach the game server. Retrying in the background.</p>
         ) : (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {isPending
@@ -65,11 +66,11 @@ export function LobbyPage() {
         )}
       </section>
 
-      {lobby && lobby.spinning.length > 0 && (
+      {spinning.length > 0 && (
         <section>
           <h2 className="font-display mb-5 text-2xl font-semibold tracking-tight">Spinning now</h2>
           <div className="flex gap-4 overflow-x-auto pb-2">
-            {lobby.spinning.map((room) => (
+            {spinning.map((room) => (
               <Link key={room.id} to={`/rooms/${room.id}`} className="glass w-44 shrink-0 rounded-3xl p-4 transition hover:bg-white/[0.06]">
                 <Wheel size={room.size} players={room.players} phase="spinning" winnerSeat={null} />
                 <p className="mt-3 text-center text-sm">{roomLabel(room.size)}</p>
@@ -89,10 +90,12 @@ export function LobbyPage() {
               ['The wheel lands', 'The random number picks the winner on-chain and the payout goes straight to their wallet.'],
             ].map(([title, body], i) => (
               <li key={title} className="flex gap-4">
-                <span className="font-display flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/[0.06] text-sm">{i + 1}</span>
+                <span className="font-display flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/[0.06] text-sm">
+                  {i + 1}
+                </span>
                 <div>
                   <p className="font-medium">{title}</p>
-                  <p className="mt-1 text-sm leading-relaxed text-muted">{body}</p>
+                  <p className="text-muted mt-1 text-sm leading-relaxed">{body}</p>
                 </div>
               </li>
             ))}

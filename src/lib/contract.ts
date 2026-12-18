@@ -29,11 +29,10 @@ const REVERT_MESSAGES: Record<string, string> = {
 export function describeTxError(error: unknown): string {
   const err = error as { name?: string; shortMessage?: string; walk?: (fn: (e: unknown) => boolean) => unknown }
   const revert = err.walk?.((e) => (e as { name?: string }).name === 'ContractFunctionRevertedError') as
-    | { data?: { errorName?: string } }
-    | undefined
+    { data?: { errorName?: string } } | undefined
   const errorName = revert?.data?.errorName
   if (errorName && REVERT_MESSAGES[errorName]) return REVERT_MESSAGES[errorName]
   if (err.name === 'UserRejectedRequestError' || /reject|denied/i.test(err.shortMessage ?? '')) return 'Cancelled in your wallet.'
-  if (/insufficient funds/i.test(err.shortMessage ?? '')) return "Not enough Sepolia ETH for the bet plus gas."
+  if (/insufficient funds/i.test(err.shortMessage ?? '')) return 'Not enough Sepolia ETH for the bet plus gas.'
   return err.shortMessage ?? 'Something went wrong sending that transaction.'
 }

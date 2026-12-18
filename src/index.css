@@ -21,14 +21,24 @@
   --animate-pulse-dot: pulse-dot 1.8s ease-out infinite;
 
   @keyframes drift {
-    0% { transform: translate3d(0, 0, 0) scale(1); }
-    50% { transform: translate3d(6%, -4%, 0) scale(1.12); }
-    100% { transform: translate3d(-5%, 5%, 0) scale(0.94); }
+    0% {
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+    50% {
+      transform: translate3d(6%, -4%, 0) scale(1.12);
+    }
+    100% {
+      transform: translate3d(-5%, 5%, 0) scale(0.94);
+    }
   }
 
   @keyframes pulse-dot {
-    0% { box-shadow: 0 0 0 0 currentColor; }
-    100% { box-shadow: 0 0 0 8px transparent; }
+    0% {
+      box-shadow: 0 0 0 0 currentColor;
+    }
+    100% {
+      box-shadow: 0 0 0 8px transparent;
+    }
   }
 }
 
@@ -91,13 +101,21 @@
 }
 
 @keyframes sprite-play {
-  from { background-position: 0 0; }
-  to { background-position: 100% 0; }
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 100% 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sprite { animation: none; }
-  *, *::before, *::after {
+  .sprite {
+    animation: none;
+  }
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;

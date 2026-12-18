@@ -24,7 +24,7 @@ npm install
 npm run dev
 ```
 
-`VITE_API_URL` defaults to `http://localhost:3000`, so run the backend alongside it, or point it at the deployed API.
+`VITE_API_URL` defaults to the deployed API, which already allows `http://localhost:5173`. To run against a local backend instead, set it to `http://localhost:3002`.
 
 You'll need Sepolia ETH to play. The [PoW faucet](https://sepolia-faucet.pk910.de) works without a mainnet balance.
 

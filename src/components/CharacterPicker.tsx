@@ -25,7 +25,10 @@ export function CharacterPicker({ value, onChange, taken = [] }: CharacterPicker
               <motion.span
                 layoutId="character-highlight"
                 className="absolute inset-0 rounded-2xl"
-                style={{ background: `radial-gradient(circle at 50% 70%, ${option.color}40, transparent 70%)`, boxShadow: `inset 0 0 0 1.5px ${option.color}` }}
+                style={{
+                  background: `radial-gradient(circle at 50% 70%, ${option.color}40, transparent 70%)`,
+                  boxShadow: `inset 0 0 0 1.5px ${option.color}`,
+                }}
                 transition={{ type: 'spring', stiffness: 420, damping: 34 }}
               />
             )}
@@ -37,9 +40,16 @@ export function CharacterPicker({ value, onChange, taken = [] }: CharacterPicker
             >
               <Sprite strip={option.idle} scale={2} paused={!selected} className="transition group-hover:[animation-play-state:running]" />
             </motion.span>
-            <span className={`relative mt-1.5 text-[11px] font-medium ${selected ? 'text-white' : 'text-muted'}`}>{option.name}</span>
+            <span
+              className={`relative mt-1.5 text-[10px] font-medium whitespace-nowrap sm:text-[11px] ${selected ? 'text-white' : 'text-muted'}`}
+            >
+              {option.name}
+            </span>
             {taken.includes(option.id) && (
-              <span className="absolute top-1.5 right-1.5 h-1.5 w-1.5 rounded-full bg-white/40" title="Someone in this room picked it too" />
+              <span
+                className="absolute top-1.5 right-1.5 h-1.5 w-1.5 rounded-full bg-white/40"
+                title="Someone in this room picked it too"
+              />
             )}
           </button>
         )

@@ -10,11 +10,11 @@ export function RecentResults() {
 
   if (isPending) return <div className="glass h-64 animate-pulse rounded-3xl" />
   if (!rooms?.length) {
-    return <p className="glass rounded-3xl p-6 text-sm text-muted">No finished games yet. Be the first name on this list.</p>
+    return <p className="glass text-muted rounded-3xl p-6 text-sm">No finished games yet. Be the first name on this list.</p>
   }
 
   return (
-    <ul className="glass divide-y divide-line overflow-hidden rounded-3xl">
+    <ul className="glass divide-line divide-y overflow-hidden rounded-3xl">
       {rooms.map((room, i) => {
         const winner = room.players.find((player) => player.isWinner)
         return (
@@ -24,13 +24,15 @@ export function RecentResults() {
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm">
                   <span className="font-medium">{winner ? displayName(winner.nickname, winner.address) : 'Unknown'}</span>
-                  {winner?.isHouse && <span className="ml-2 rounded bg-white/[0.08] px-1.5 py-0.5 text-[10px] text-muted uppercase">house</span>}
+                  {winner?.isHouse && (
+                    <span className="text-muted ml-2 rounded bg-white/[0.08] px-1.5 py-0.5 text-[10px] uppercase">house</span>
+                  )}
                 </p>
-                <p className="text-xs text-muted">
+                <p className="text-muted text-xs">
                   {roomLabel(room.size)} · {room.completedAt ? timeAgo(room.completedAt) : ''}
                 </p>
               </div>
-              <span className="tabular font-mono text-sm text-mint">+{eth(room.payout ?? '0')}</span>
+              <span className="tabular text-mint font-mono text-sm">+{eth(room.payout ?? '0')}</span>
             </Link>
           </motion.li>
         )

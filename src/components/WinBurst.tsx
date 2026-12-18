@@ -6,17 +6,17 @@ const COLORS = ['#ff4fd8', '#ffb020', '#3ec8ff', '#3cf08a', '#ffffff']
 export function WinBurst({ pieces = 28 }: { pieces?: number }) {
   const [particles] = useState(() =>
     Array.from({ length: pieces }, (_, i) => {
-        const angle = (i / pieces) * Math.PI * 2 + Math.random() * 0.4
-        const distance = 120 + Math.random() * 160
-        return {
-          x: Math.cos(angle) * distance,
-          y: Math.sin(angle) * distance * 0.8 - 40,
-          rotate: Math.random() * 540 - 270,
-          color: COLORS[i % COLORS.length],
-          size: 5 + Math.random() * 6,
-          delay: Math.random() * 0.12,
-        }
-      }),
+      const angle = (i / pieces) * Math.PI * 2 + Math.random() * 0.4
+      const distance = 120 + Math.random() * 160
+      return {
+        x: Math.cos(angle) * distance,
+        y: Math.sin(angle) * distance * 0.8 - 40,
+        rotate: Math.random() * 540 - 270,
+        color: COLORS[i % COLORS.length],
+        size: 5 + Math.random() * 6,
+        delay: Math.random() * 0.12,
+      }
+    }),
   )
 
   return (

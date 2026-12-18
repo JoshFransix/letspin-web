@@ -5,7 +5,12 @@ const LABELS: Record<number, string> = {
   10: 'Full table',
 }
 
-export const HOUSE_CUT = 0.1
+// Chainlink drops VRF requests that are still unfulfilled after 24 hours.
+const STALLED_AFTER_MS = 24 * 60 * 60_000
+
+export function isStalled(room: { phase: string; startedAt: string | null }, now = Date.now()): boolean {
+  return room.phase === 'spinning' && room.startedAt !== null && now - new Date(room.startedAt).getTime() > STALLED_AFTER_MS
+}
 
 export function roomLabel(size: number): string {
   return LABELS[size] ?? `${size} seats`

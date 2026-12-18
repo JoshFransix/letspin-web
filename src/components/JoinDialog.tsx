@@ -49,7 +49,7 @@ export function JoinDialog({ open, onClose, size, betAmount, taken }: JoinDialog
 
   return (
     <Dialog open={open} onClose={close} title={`${roomLabel(size)} · ${size} seats`} wide>
-      <p className="mb-4 text-sm text-muted">Pick who spins for you. Two players can pick the same one.</p>
+      <p className="text-muted mb-4 text-sm">Pick who spins for you. Two players can pick the same one.</p>
       <CharacterPicker value={characterId} onChange={setCharacterId} taken={taken} />
 
       <dl className="mt-6 grid grid-cols-3 gap-2 text-center">
@@ -59,7 +59,7 @@ export function JoinDialog({ open, onClose, size, betAmount, taken }: JoinDialog
           ['Odds', `1 in ${size}`],
         ].map(([label, value]) => (
           <div key={label} className="rounded-2xl bg-white/[0.04] px-2 py-3">
-            <dt className="text-[11px] tracking-wider text-muted uppercase">{label}</dt>
+            <dt className="text-muted text-[11px] tracking-wider uppercase">{label}</dt>
             <dd className="tabular mt-1 font-mono text-sm">{value}</dd>
           </div>
         ))}
@@ -75,7 +75,7 @@ export function JoinDialog({ open, onClose, size, betAmount, taken }: JoinDialog
       <Button size="lg" className="mt-6 w-full" onClick={submit} disabled={join.busy || short}>
         {join.busy ? (
           <>
-            <span className="h-4 w-4 animate-spin-slow rounded-full border-2 border-ink/30 border-t-ink" />
+            <span className="animate-spin-slow border-ink/30 border-t-ink h-4 w-4 rounded-full border-2" />
             {STATUS_COPY[join.status as keyof typeof STATUS_COPY]}
           </>
         ) : isConnected ? (

@@ -27,14 +27,14 @@ export function PlayerPage() {
 
   return (
     <div>
-      <p className="font-mono text-xs text-muted">
+      <p className="text-muted font-mono text-xs">
         <a href={etherscan.address(user.address)} target="_blank" rel="noreferrer" className="hover:text-white">
           {user.address}
         </a>
       </p>
       <h1 className="font-display mt-2 text-4xl font-bold tracking-tight sm:text-5xl">
         {displayName(user.nickname, user.address)}
-        {user.isHouse && <span className="ml-3 align-middle text-base text-muted">house player</span>}
+        {user.isHouse && <span className="text-muted ml-3 align-middle text-base">house player</span>}
       </h1>
 
       <dl className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -45,14 +45,16 @@ export function PlayerPage() {
           ['Net', `${net >= 0n ? '+' : '-'}${eth(net < 0n ? -net : net)} ETH`],
         ].map(([label, value]) => (
           <div key={label} className="glass rounded-3xl p-5">
-            <dt className="text-[11px] tracking-wider text-muted uppercase">{label}</dt>
-            <dd className={`tabular mt-2 font-mono text-xl ${label === 'Net' ? (net >= 0n ? 'text-mint' : 'text-[#ff8a8a]') : ''}`}>{value}</dd>
+            <dt className="text-muted text-[11px] tracking-wider uppercase">{label}</dt>
+            <dd className={`tabular mt-2 font-mono text-xl ${label === 'Net' ? (net >= 0n ? 'text-mint' : 'text-[#ff8a8a]') : ''}`}>
+              {value}
+            </dd>
           </div>
         ))}
       </dl>
 
       <h2 className="font-display mt-12 mb-4 text-2xl font-semibold tracking-tight">Recent games</h2>
-      <ul className="glass divide-y divide-line overflow-hidden rounded-3xl">
+      <ul className="glass divide-line divide-y overflow-hidden rounded-3xl">
         {games.map((room) => {
           const seat = room.players.find((player) => player.address === user.address.toLowerCase())
           const won = room.winner === user.address.toLowerCase()
@@ -62,9 +64,9 @@ export function PlayerPage() {
                 {seat && <Avatar characterId={seat.character} size={34} />}
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-medium">
-                    {roomLabel(room.size)} <span className="font-mono text-xs text-muted">#{room.id}</span>
+                    {roomLabel(room.size)} <span className="text-muted font-mono text-xs">#{room.id}</span>
                   </p>
-                  <p className="text-xs text-muted">{seat ? timeAgo(seat.joinedAt) : ''}</p>
+                  <p className="text-muted text-xs">{seat ? timeAgo(seat.joinedAt) : ''}</p>
                 </div>
                 <span className={`tabular font-mono text-sm ${room.phase !== 'settled' ? 'text-amber' : won ? 'text-mint' : 'text-muted'}`}>
                   {room.phase !== 'settled' ? room.phase : won ? `+${eth(room.payout ?? '0')}` : `-${eth(room.betAmount)}`}
@@ -82,7 +84,7 @@ function Empty({ title, subtitle, cta = false }: { title: string; subtitle?: str
   return (
     <div className="py-24 text-center">
       <p className="font-display text-2xl font-semibold">{title}</p>
-      {subtitle && <p className="mt-2 font-mono text-sm text-muted">{subtitle}</p>}
+      {subtitle && <p className="text-muted mt-2 font-mono text-sm">{subtitle}</p>}
       {cta && (
         <Link to="/" className="mt-6 inline-block">
           <Button>Find a room</Button>
