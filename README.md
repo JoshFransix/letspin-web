@@ -2,7 +2,7 @@
 
 A multiplayer wheel game on Sepolia. Pick a room size, pick one of ten characters and place a bet. When the room fills, Chainlink VRF picks the winner on-chain and the contract pays them 90% of the pot.
 
-Live at [letspin.joshfransix.work](https://letspin.joshfransix.work). The API and indexer live in [wheel-spin-backend](https://github.com/JoshFransix/wheel-spin-backend).
+Live at [letspin.joshfransix.work](https://letspin.joshfransix.work). The API and indexer live in [letspin-api](https://github.com/JoshFransix/letspin-api).
 
 ## How it fits together
 
