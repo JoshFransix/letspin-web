@@ -10,6 +10,7 @@ import { createRoot } from 'react-dom/client'
 import { createBrowserRouter, RouterProvider } from 'react-router'
 import { WagmiProvider } from 'wagmi'
 import { Layout } from './components/Layout'
+import { ArcadePreview } from './scene/ArcadePreview'
 import { syncRoomsInto } from './lib/live'
 import { wagmiConfig } from './lib/web3'
 import { FairnessPage } from './pages/FairnessPage'
@@ -25,6 +26,7 @@ const queryClient = new QueryClient({
 syncRoomsInto(queryClient)
 
 const router = createBrowserRouter([
+  { path: '/arcade', element: <ArcadePreview /> },
   {
     element: <Layout />,
     children: [

@@ -109,6 +109,78 @@
   }
 }
 
+.haze {
+  background-repeat: repeat-x;
+  background-size: 50% 100%;
+  image-rendering: pixelated;
+  animation: haze-drift var(--duration) linear infinite;
+}
+
+@keyframes haze-drift {
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.crowd-sway {
+  animation: crowd-sway 3.2s ease-in-out infinite alternate;
+}
+
+.crowd-bob {
+  animation: crowd-bob 0.9s steps(2, jump-none) infinite alternate;
+}
+
+@keyframes crowd-sway {
+  from {
+    transform: translate3d(-6px, 0, 0);
+  }
+  to {
+    transform: translate3d(6px, 2px, 0);
+  }
+}
+
+@keyframes crowd-bob {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 4px, 0);
+  }
+}
+
+.crt {
+  background:
+    repeating-linear-gradient(to bottom, rgb(0 0 0 / 0.22) 0 1px, transparent 1px 3px),
+    radial-gradient(120% 90% at 50% 50%, transparent 60%, rgb(0 0 0 / 0.55));
+}
+
+.marquee-glow img {
+  filter: drop-shadow(0 0 6px rgb(60 240 138 / 0.55)) drop-shadow(0 0 18px rgb(255 79 216 / 0.35));
+  animation: marquee-flicker 7s steps(1) infinite;
+}
+
+@keyframes marquee-flicker {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  91% {
+    opacity: 1;
+  }
+  92% {
+    opacity: 0.55;
+  }
+  93% {
+    opacity: 1;
+  }
+  95% {
+    opacity: 0.7;
+  }
+  96% {
+    opacity: 1;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .sprite {
     animation: none;
