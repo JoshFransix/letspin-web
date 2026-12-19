@@ -58,7 +58,10 @@ function floodBackground(img, tolerance = 48) {
 }
 
 function bbox(img, alphaMin = 24) {
-  let x0 = img.width, y0 = img.height, x1 = -1, y1 = -1
+  let x0 = img.width,
+    y0 = img.height,
+    x1 = -1,
+    y1 = -1
   for (let y = 0; y < img.height; y++) {
     for (let x = 0; x < img.width; x++) {
       if (img.data[at(img, x, y) + 3] >= alphaMin) {
@@ -110,7 +113,9 @@ function crop(img, { x, y, w, h }) {
 const toSharp = (img) => sharp(img.data, { raw: { width: img.width, height: img.height, channels: 4 } })
 
 async function save(name, img) {
-  await toSharp(img).webp({ nearLossless: true, quality: 60, effort: 6 }).toFile(path.join(OUT, `${name}.webp`))
+  await toSharp(img)
+    .webp({ nearLossless: true, quality: 60, effort: 6 })
+    .toFile(path.join(OUT, `${name}.webp`))
   manifest[name] = { ...(manifest[name] ?? {}), w: img.width, h: img.height }
 }
 
@@ -137,7 +142,12 @@ async function strip(name, img, count, axis = 'x') {
     }
   })
   await save(name, sheet)
-  manifest[name] = { ...manifest[name], frames: count, frameW: axis === 'x' ? cellW : sheet.width, frameH: axis === 'x' ? sheet.height : cellH }
+  manifest[name] = {
+    ...manifest[name],
+    frames: count,
+    frameW: axis === 'x' ? cellW : sheet.width,
+    frameH: axis === 'x' ? sheet.height : cellH,
+  }
 }
 
 // Finds dark blobs (holes) inside a region using a flood fill over pixels darker than `luma`.
@@ -152,16 +162,24 @@ function darkBlobs(img, region, luma, minArea) {
     for (let x = region.x; x < region.x + region.w; x++) {
       const p = y * img.width + x
       if (seen[p] || !dark(x, y)) continue
-      let x0 = x, x1 = x, y0 = y, y1 = y, area = 0
+      let x0 = x,
+        x1 = x,
+        y0 = y,
+        y1 = y,
+        area = 0
       const stack = [p]
       while (stack.length) {
         const q = stack.pop()
         if (seen[q]) continue
-        const qx = q % img.width, qy = Math.floor(q / img.width)
+        const qx = q % img.width,
+          qy = Math.floor(q / img.width)
         if (qx < region.x || qx >= region.x + region.w || qy < region.y || qy >= region.y + region.h || !dark(qx, qy)) continue
         seen[q] = 1
         area++
-        x0 = Math.min(x0, qx); x1 = Math.max(x1, qx); y0 = Math.min(y0, qy); y1 = Math.max(y1, qy)
+        x0 = Math.min(x0, qx)
+        x1 = Math.max(x1, qx)
+        y0 = Math.min(y0, qy)
+        y1 = Math.max(y1, qy)
         stack.push(q - 1, q + 1, q - img.width, q + img.width)
       }
       if (area >= minArea) blobs.push({ x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1, area })
@@ -174,7 +192,11 @@ async function scene() {
   const sky = await load('10-')
   await save('sky', sky)
 
-  for (const [prefix, name] of [['11-', 'city-mid'], ['12-', 'city-near']]) await save(name, await load(prefix))
+  for (const [prefix, name] of [
+    ['11-', 'city-mid'],
+    ['12-', 'city-near'],
+  ])
+    await save(name, await load(prefix))
 
   const near = await load('12-')
   const holes = darkBlobs(near, { x: 0, y: Math.floor(near.height * 0.4), w: near.width, h: Math.floor(near.height * 0.35) }, 30, 600)
@@ -193,7 +215,11 @@ async function scene() {
     await save(`haze-${i + 1}`, crop(piece, bbox(piece)))
   }
 
-  for (const [prefix, name] of [['15-', 'crowd-back'], ['16-', 'crowd-mid'], ['17-', 'crowd-front']]) {
+  for (const [prefix, name] of [
+    ['15-', 'crowd-back'],
+    ['16-', 'crowd-mid'],
+    ['17-', 'crowd-front'],
+  ]) {
     const crowd = await load(prefix)
     const box = bbox(crowd)
     await save(name, crop(crowd, { x: 0, y: box.y, w: crowd.width, h: crowd.height - box.y }))
@@ -203,12 +229,16 @@ async function scene() {
 async function cabinet() {
   const cab = await load(process.env.CABINET ?? '21-')
   let screen = { x: cab.width, y: cab.height, w: 0, h: 0 }
-  let sx1 = -1, sy1 = -1
+  let sx1 = -1,
+    sy1 = -1
   for (let y = 0; y < cab.height; y++) {
     for (let x = 0; x < cab.width; x++) {
       const i = at(cab, x, y)
       if (cab.data[i + 3] > 200 && isKeyBlue(cab.data[i], cab.data[i + 1], cab.data[i + 2])) {
-        screen.x = Math.min(screen.x, x); screen.y = Math.min(screen.y, y); sx1 = Math.max(sx1, x); sy1 = Math.max(sy1, y)
+        screen.x = Math.min(screen.x, x)
+        screen.y = Math.min(screen.y, y)
+        sx1 = Math.max(sx1, x)
+        sy1 = Math.max(sy1, y)
       }
     }
   }

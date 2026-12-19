@@ -9,20 +9,21 @@ interface ArcadeSceneProps {
   onButton?: (button: CabinetButton) => void
 }
 
-// The backdrop covers the viewport anchored to the bottom; the cabinet is sized from its screen so the
-// playable area stays large on every aspect ratio, even if that pushes the cabinet sides off a phone.
+// The backdrop covers the viewport anchored to the bottom. The cabinet is sized from its screen and
+// placed so the control panel clears the front crowd, while the marquee stays in view.
 function layout(w: number, h: number) {
   const cover = Math.max(w / BACKDROP.width, h / BACKDROP.height)
   const backdrop = { x: (w - BACKDROP.width * cover) / 2, y: h - BACKDROP.height * cover, scale: cover }
+  const crowd = { ...backdrop, y: backdrop.y + (w < h ? h * 0.07 : 0) }
 
-  const { screen } = CABINET_SIZE
-  const scale = Math.min((h * 0.5) / screen.h, (w * 0.92) / screen.w)
+  const { screen, panelBottom, marqueeTop } = CABINET_SIZE
+  const scale = Math.min((h * 0.44) / screen.h, (w * 0.84) / screen.w)
   const cabinet = {
     x: w / 2 - (screen.x + screen.w / 2) * scale,
-    y: Math.max(h * 0.02, h * 0.47 - (screen.y + screen.h / 2) * scale - (h * 0.5 - screen.h * scale) / 2),
+    y: Math.max(h * 0.8 - panelBottom * scale, h * 0.015 - marqueeTop * scale),
     scale,
   }
-  return { backdrop, cabinet }
+  return { backdrop, crowd, cabinet }
 }
 
 const place = ({ x, y, scale }: { x: number; y: number; scale: number }) => ({
@@ -32,18 +33,21 @@ const place = ({ x, y, scale }: { x: number; y: number; scale: number }) => ({
 
 export function ArcadeScene({ screen, onButton }: ArcadeSceneProps) {
   const { w, h } = useViewport()
-  const { backdrop, cabinet } = layout(w, h)
+  const { backdrop, crowd, cabinet } = layout(w, h)
 
   return (
     <div className="bg-ink fixed inset-0 overflow-hidden select-none">
       <div className="absolute top-0 left-0" style={place(backdrop)}>
         <Backdrop />
       </div>
+      <div className="absolute top-0 left-0" style={place(crowd)}>
+        <Crowd layer="back" />
+      </div>
       <div className="absolute top-0 left-0" style={place(cabinet)}>
         <Cabinet onButton={onButton}>{screen}</Cabinet>
       </div>
-      <div className="pointer-events-none absolute top-0 left-0" style={place(backdrop)}>
-        <Crowd />
+      <div className="pointer-events-none absolute top-0 left-0" style={place(crowd)}>
+        <Crowd layer="front" />
       </div>
     </div>
   )

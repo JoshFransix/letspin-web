@@ -34,8 +34,8 @@ export function Backdrop() {
           }
         />
       ))}
-      <img src={art.cityMid} alt="" className="pixelated parallax-far absolute inset-0 size-full" />
-      <div className="parallax-near absolute inset-0">
+      <img src={art.cityMid} alt="" className="pixelated absolute inset-0 size-full" />
+      <div className="absolute inset-0">
         <img src={art.cityNear} alt="" className="pixelated absolute inset-0 size-full" />
         {manifest.fans.map((hole, i) => {
           const size = hole.d / FAN_RING

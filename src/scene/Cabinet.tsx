@@ -13,7 +13,13 @@ interface CabinetProps {
   onButton?: (button: CabinetButton) => void
 }
 
-export const CABINET_SIZE = { width: CABINET.w, height: CABINET.h, screen: CABINET.screen as Rect }
+export const CABINET_SIZE = {
+  width: CABINET.w,
+  height: CABINET.h,
+  screen: CABINET.screen as Rect,
+  panelBottom: Math.max(...CABINET.holes.map((hole) => hole.y + hole.h)) + 12,
+  marqueeTop: CABINET.marqueeSlot.y,
+}
 
 export function Cabinet({ children, onButton }: CabinetProps) {
   const { screen, holes } = CABINET
