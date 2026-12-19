@@ -9,8 +9,9 @@ import { Sprite } from '../components/ui/Sprite'
 import { Wheel } from '../components/Wheel'
 import { WinBurst } from '../components/WinBurst'
 import { character } from '../game/characters'
-import { isStalled, payoutFor, roomLabel } from '../game/rooms'
+import { isSlow, isStalled, payoutFor, refundOpensAt, roomLabel } from '../game/rooms'
 import { useRoom } from '../hooks/queries'
+import { useLeaveRoom, useRefundRoom } from '../hooks/useRoomActions'
 import type { Player, Room } from '../lib/api'
 import { env } from '../lib/env'
 import { displayName, eth, etherscan, shortAddress, timeAgo } from '../lib/format'
@@ -61,7 +62,7 @@ function RoomView({ room }: { room: Room }) {
         <Wheel
           size={room.size}
           players={room.players}
-          phase={stalled ? 'waiting' : room.phase}
+          phase={stalled || room.phase === 'refunded' ? 'waiting' : room.phase}
           winnerSeat={winner?.seat ?? null}
           highlightSeat={mySeat}
           onLanded={() => setRevealed(true)}
@@ -95,6 +96,8 @@ function RoomView({ room }: { room: Room }) {
               <Result room={room} winner={winner} isMe={winner.address === me} onPlayAgain={() => setJoining(true)} />
             ) : room.phase === 'waiting' ? (
               <Waiting room={room} seated={mySeat !== null} onJoin={() => setJoining(true)} />
+            ) : room.phase === 'refunded' ? (
+              <Refunded room={room} onJoin={() => setJoining(true)} />
             ) : (
               <Drawing room={room} stalled={stalled} />
             )}
@@ -126,6 +129,9 @@ function WheelHub({ room, winner }: { room: Room; winner: Player | null }) {
       </motion.div>
     )
   }
+  if (room.phase === 'refunded') {
+    return <span className="text-muted font-mono text-xs uppercase">refunded</span>
+  }
   if (room.phase === 'waiting') {
     return (
       <span className="font-display tabular text-2xl font-bold sm:text-3xl">
@@ -138,6 +144,7 @@ function WheelHub({ room, winner }: { room: Room; winner: Player | null }) {
 }
 
 function Waiting({ room, seated, onJoin }: { room: Room; seated: boolean; onJoin: () => void }) {
+  const leave = useLeaveRoom()
   const open = room.size - room.playerCount
   return (
     <div>
@@ -157,7 +164,18 @@ function Waiting({ room, seated, onJoin }: { room: Room; seated: boolean; onJoin
           ? "You're in. The wheel spins the moment the last seat fills. If nobody else shows up, house players take the open seats after about 20 seconds."
           : 'Grab a seat before it fills. The wheel spins as soon as the room is full.'}
       </p>
-      {!seated && (
+      {seated ? (
+        <>
+          <Button variant="glass" className="mt-5 w-full sm:w-auto" disabled={leave.busy} onClick={() => void leave.execute(room.id)}>
+            {leave.status === 'signing'
+              ? 'Confirm in wallet'
+              : leave.status === 'confirming'
+                ? 'Leaving'
+                : `Leave and take back ${eth(room.betAmount)} ETH`}
+          </Button>
+          {leave.error && <p className="mt-3 text-sm text-[#ff8a8a]">{leave.error}</p>}
+        </>
+      ) : (
         <Button className="mt-5 w-full sm:w-auto" onClick={onJoin}>
           Take a seat for {eth(room.betAmount)} ETH
         </Button>
@@ -167,18 +185,26 @@ function Waiting({ room, seated, onJoin }: { room: Room; seated: boolean; onJoin
 }
 
 function Drawing({ room, stalled }: { room: Room; stalled: boolean }) {
+  const refund = useRefundRoom()
+
   if (stalled) {
     return (
       <div>
         <p className="font-display text-xl font-semibold">This draw never finished</p>
         <p className="text-muted mt-3 text-sm leading-relaxed">
-          The room filled {room.startedAt ? timeAgo(room.startedAt) : 'a while ago'} and asked Chainlink VRF for a random number, but the
-          answer hasn't arrived. Until it does the contract can't pick a winner, so this pot stays locked.
+          The room filled {room.startedAt ? timeAgo(room.startedAt) : 'a while ago'} and Chainlink VRF never sent back a random number.
+          After 24 hours anyone can close the room, and every player gets their {eth(room.betAmount)} ETH back.
         </p>
+        <Button className="mt-5 w-full sm:w-auto" disabled={refund.busy} onClick={() => void refund.execute(room.id)}>
+          {refund.status === 'signing' ? 'Confirm in wallet' : refund.status === 'confirming' ? 'Refunding' : 'Refund every player'}
+        </Button>
+        {refund.error && <p className="mt-3 text-sm text-[#ff8a8a]">{refund.error}</p>}
         {room.vrfRequestTx && <VrfLink hash={room.vrfRequestTx} />}
       </div>
     )
   }
+
+  const opensAt = refundOpensAt(room)
   return (
     <div>
       <p className="font-display flex items-center gap-3 text-xl font-semibold">
@@ -195,10 +221,26 @@ function Drawing({ room, stalled }: { room: Room; stalled: boolean }) {
         </span>
       </p>
       <p className="text-muted mt-3 text-sm leading-relaxed">
-        The room is full and the pot is locked. Chainlink VRF is generating the random number that picks the winner, usually within a
-        minute.
+        {isSlow(room) && opensAt
+          ? `This one is taking longer than usual. Chainlink VRF still has to send the random number that picks the winner. If it never does, refunds open ${timeAgo(new Date(opensAt).toISOString())}.`
+          : 'The room is full and the pot is locked. Chainlink VRF is generating the random number that picks the winner, usually within a minute.'}
       </p>
       {room.vrfRequestTx && <VrfLink hash={room.vrfRequestTx} />}
+    </div>
+  )
+}
+
+function Refunded({ room, onJoin }: { room: Room; onJoin: () => void }) {
+  return (
+    <div>
+      <p className="font-display text-xl font-semibold">Draw refunded</p>
+      <p className="text-muted mt-3 text-sm leading-relaxed">
+        Chainlink VRF never answered, so the room was closed {room.completedAt ? timeAgo(room.completedAt) : ''} and all {room.playerCount}{' '}
+        players got their {eth(room.betAmount)} ETH back. Nobody won or lost anything.
+      </p>
+      <Button size="sm" className="mt-5" onClick={onJoin}>
+        Play the next one
+      </Button>
     </div>
   )
 }
@@ -290,7 +332,11 @@ function Trail({ room }: { room: Room }) {
   const rows: [string, string | null, string | null][] = [
     ['Contract', shortAddress(env.contractAddress), etherscan.address(env.contractAddress)],
     ['VRF request', room.vrfRequestTx ? shortAddress(room.vrfRequestTx) : null, room.vrfRequestTx && etherscan.tx(room.vrfRequestTx)],
-    ['Payout', room.completedTx ? shortAddress(room.completedTx) : null, room.completedTx && etherscan.tx(room.completedTx)],
+    [
+      room.phase === 'refunded' ? 'Refund' : 'Payout',
+      room.completedTx ? shortAddress(room.completedTx) : null,
+      room.completedTx && etherscan.tx(room.completedTx),
+    ],
   ]
   return (
     <section className="glass rounded-3xl p-5">

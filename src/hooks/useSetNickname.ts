@@ -2,7 +2,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useCallback } from 'react'
 import { useAccount, usePublicClient, useWriteContract } from 'wagmi'
 import { queryKeys } from '../lib/api'
-import { spinTheWheel } from '../lib/contract'
+import { letspin } from '../lib/contract'
 import { useWalletAction, type ActionStatus } from './useWalletAction'
 
 export const NICKNAME_MAX = 20
@@ -15,7 +15,7 @@ export function useSetNickname() {
 
   const run = useCallback(
     async (setStatus: (status: ActionStatus) => void, nickname: string) => {
-      const hash = await writeContractAsync({ ...spinTheWheel, functionName: 'setMyNickName', args: [nickname] })
+      const hash = await writeContractAsync({ ...letspin, functionName: 'setNickname', args: [nickname] })
       setStatus('confirming')
       await client!.waitForTransactionReceipt({ hash })
       if (address) void queryClient.invalidateQueries({ queryKey: queryKeys.player(address) })

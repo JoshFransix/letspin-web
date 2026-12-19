@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { NavLink, useLocation, useOutlet } from 'react-router'
 import { AccountMenu } from './AccountMenu'
+import { ClaimBanner } from './ClaimBanner'
 import { Logo } from './Logo'
 import { Aurora } from './ui/Aurora'
 import { LiveDot } from './ui/LiveDot'
@@ -54,6 +55,7 @@ export function Layout() {
       </header>
 
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-8 pb-28 sm:px-6 md:pb-16">
+        <ClaimBanner />
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={location.pathname}

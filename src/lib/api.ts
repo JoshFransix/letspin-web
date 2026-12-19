@@ -1,6 +1,6 @@
 import { env } from './env'
 
-export type RoomPhase = 'waiting' | 'spinning' | 'settled'
+export type RoomPhase = 'waiting' | 'spinning' | 'settled' | 'refunded'
 
 export interface Player {
   address: string
@@ -28,6 +28,7 @@ export interface Room {
   completedTx: string | null
   createdAt: string
   startedAt: string | null
+  requestedAt: string | null
   completedAt: string | null
 }
 

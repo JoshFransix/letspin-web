@@ -68,7 +68,9 @@ export function PlayerPage() {
                   </p>
                   <p className="text-muted text-xs">{seat ? timeAgo(seat.joinedAt) : ''}</p>
                 </div>
-                <span className={`tabular font-mono text-sm ${room.phase !== 'settled' ? 'text-amber' : won ? 'text-mint' : 'text-muted'}`}>
+                <span
+                  className={`tabular font-mono text-sm ${room.phase === 'refunded' ? 'text-muted' : room.phase !== 'settled' ? 'text-amber' : won ? 'text-mint' : 'text-muted'}`}
+                >
                   {room.phase !== 'settled' ? room.phase : won ? `+${eth(room.payout ?? '0')}` : `-${eth(room.betAmount)}`}
                 </span>
               </Link>

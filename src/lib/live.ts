@@ -48,7 +48,7 @@ export function syncRoomsInto(client: QueryClient): () => void {
   const onRoom = (room: Room) => {
     client.setQueryData(queryKeys.room(room.id), room)
     client.setQueryData<Lobby>(queryKeys.lobby, (lobby) => lobby && mergeIntoLobby(lobby, room))
-    if (room.phase === 'settled') {
+    if (room.phase === 'settled' || room.phase === 'refunded') {
       void client.invalidateQueries({ queryKey: queryKeys.recent })
       void client.invalidateQueries({ queryKey: queryKeys.leaderboard })
       for (const player of room.players) {

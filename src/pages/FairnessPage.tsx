@@ -16,7 +16,11 @@ const STEPS = [
   },
   {
     title: 'The contract picks and pays',
-    body: 'The winning seat is the random number modulo the number of players. The same transaction sends 90% of the pot to the winner and keeps 10% as the house fee.',
+    body: 'The winning seat is the random number modulo the number of players. The same transaction sends 90% of the pot to the winner and keeps 10% as the house fee. If the winning wallet refuses the ETH, it waits in the contract for them to claim.',
+  },
+  {
+    title: 'Your stake can always come back out',
+    body: "Until a room fills you can leave it and take your bet back. If Chainlink never answers a draw, anyone can refund the whole room after 24 hours. The operator can ask Chainlink again, but can't use that to push the refund deadline back, and pausing the game never blocks leaving, refunds or claims.",
   },
 ]
 
