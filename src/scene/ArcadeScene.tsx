@@ -6,6 +6,7 @@ import { useViewport } from './useViewport'
 
 interface ArcadeSceneProps {
   screen?: ReactNode
+  aside?: ReactNode
   onButton?: (button: CabinetButton) => void
 }
 
@@ -36,7 +37,7 @@ const place = ({ x, y, scale }: { x: number; y: number; scale: number }) => ({
   transformOrigin: '0 0',
 })
 
-export function ArcadeScene({ screen, onButton }: ArcadeSceneProps) {
+export function ArcadeScene({ screen, aside, onButton }: ArcadeSceneProps) {
   const { w, h } = useViewport()
   const { variant, backdrop, crowd, cabinet } = layout(w, h)
 
@@ -56,6 +57,11 @@ export function ArcadeScene({ screen, onButton }: ArcadeSceneProps) {
       <div className="pointer-events-none absolute top-0 left-0" style={place(crowd)}>
         <Crowd layer="front" width={crowd.width} />
       </div>
+      {aside && variant === 'desktop' && (
+        <div className="absolute top-1/2 left-4 z-10 -translate-y-1/2 xl:left-6" style={{ zoom: Math.min(1.2, Math.max(0.75, h / 900)) }}>
+          {aside}
+        </div>
+      )}
     </div>
   )
 }

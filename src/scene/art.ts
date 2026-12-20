@@ -7,15 +7,28 @@ import crowdBack from '../assets/scene/crowd-back.webp'
 import crowdFront from '../assets/scene/crowd-front.webp'
 import crowdMid from '../assets/scene/crowd-mid.webp'
 import fan from '../assets/scene/fan.webp'
+import gameWindow from '../assets/scene/game-window.webp'
 import haze1 from '../assets/scene/haze-1.webp'
 import haze2 from '../assets/scene/haze-2.webp'
 import haze3 from '../assets/scene/haze-3.webp'
 import haze4 from '../assets/scene/haze-4.webp'
 import joystick from '../assets/scene/joystick.webp'
+import lockedTape from '../assets/scene/locked-tape.webp'
 import manifest from '../assets/scene/manifest.json'
 import marquee from '../assets/scene/marquee.webp'
+import panel from '../assets/scene/panel.webp'
+import playButton from '../assets/scene/play-button.webp'
+import pointer from '../assets/scene/pointer.webp'
 import screenInterior from '../assets/scene/screen-interior.webp'
 import sky from '../assets/scene/sky.webp'
+import tvHead from '../assets/scene/tv-head.webp'
+import wheel from '../assets/scene/wheel.webp'
+
+const byName = (files: Record<string, string>, prefix: string) =>
+  Object.fromEntries(Object.entries(files).map(([file, url]) => [file.slice(file.lastIndexOf(prefix) + prefix.length, -5), url]))
+
+const icons = byName(import.meta.glob<string>('../assets/scene/icon-*.webp', { eager: true, import: 'default' }), 'icon-')
+const covers = byName(import.meta.glob<string>('../assets/scene/cover-*.webp', { eager: true, import: 'default' }), 'cover-')
 
 export const art = {
   sky,
@@ -29,6 +42,15 @@ export const art = {
   buttons,
   joystick,
   screenInterior,
+  wheel,
+  pointer,
+  tvHead,
+  gameWindow,
+  lockedTape,
+  playButton,
+  panel,
+  icons,
+  covers: covers as Partial<Record<string, string>>,
 }
 
 export { manifest }

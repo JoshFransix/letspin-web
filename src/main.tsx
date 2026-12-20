@@ -1,6 +1,8 @@
 import '@fontsource-variable/bricolage-grotesque'
 import '@fontsource-variable/geist'
 import '@fontsource-variable/jetbrains-mono'
+import '@fontsource/silkscreen/400.css'
+import '@fontsource/silkscreen/700.css'
 import './index.css'
 import './lib/web3'
 
@@ -10,15 +12,18 @@ import { createRoot } from 'react-dom/client'
 import { createBrowserRouter, RouterProvider } from 'react-router'
 import { WagmiProvider } from 'wagmi'
 import { Layout } from './components/Layout'
-import { ArcadePreview } from './scene/ArcadePreview'
+import { ArcadeShell } from './arcade/ArcadeShell'
+import { ChooseSize } from './arcade/screens/ChooseSize'
+import { GameSelect } from './arcade/screens/GameSelect'
+import { Nickname } from './arcade/screens/Nickname'
+import { Review } from './arcade/screens/Review'
+import { RoomScreen } from './arcade/screens/RoomScreen'
 import { syncRoomsInto } from './lib/live'
 import { wagmiConfig } from './lib/web3'
 import { FairnessPage } from './pages/FairnessPage'
 import { LeaderboardPage } from './pages/LeaderboardPage'
-import { LobbyPage } from './pages/LobbyPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { PlayerPage } from './pages/PlayerPage'
-import { RoomPage } from './pages/RoomPage'
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { staleTime: 10_000, refetchOnWindowFocus: false } },
@@ -26,12 +31,19 @@ const queryClient = new QueryClient({
 syncRoomsInto(queryClient)
 
 const router = createBrowserRouter([
-  { path: '/arcade', element: <ArcadePreview /> },
+  {
+    element: <ArcadeShell />,
+    children: [
+      { path: '/', element: <GameSelect /> },
+      { path: '/play', element: <ChooseSize /> },
+      { path: '/play/:size', element: <Review /> },
+      { path: '/rooms/:id', element: <RoomScreen /> },
+      { path: '/nickname', element: <Nickname /> },
+    ],
+  },
   {
     element: <Layout />,
     children: [
-      { path: '/', element: <LobbyPage /> },
-      { path: '/rooms/:id', element: <RoomPage /> },
       { path: '/leaderboard', element: <LeaderboardPage /> },
       { path: '/players/:address', element: <PlayerPage /> },
       { path: '/fairness', element: <FairnessPage /> },

@@ -2,7 +2,7 @@ import { useState, type CSSProperties, type ReactNode } from 'react'
 import { art, manifest, type Rect } from './art'
 
 const BUTTON_W = 84
-const JOYSTICK_W = 100
+const JOYSTICK_W = 80
 
 export type CabinetButton = 'menu' | 'wallet' | 'faq'
 const BUTTONS: CabinetButton[] = ['menu', 'wallet', 'faq']
@@ -105,7 +105,7 @@ function Joystick({ hole }: { hole: Rect }) {
       className="pixelated absolute bg-no-repeat"
       style={{
         left: hole.x + hole.w / 2 - JOYSTICK_W / 2,
-        top: hole.y + hole.h - height + 16,
+        top: hole.y + hole.h - height + 30,
         width: JOYSTICK_W,
         height,
         ...frameStyle(art.joystick, manifest.joystick.frames, tilt),
