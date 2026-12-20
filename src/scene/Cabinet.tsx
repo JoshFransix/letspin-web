@@ -1,33 +1,43 @@
 import { useState, type CSSProperties, type ReactNode } from 'react'
 import { art, manifest, type Rect } from './art'
 
-const CABINET = manifest.cabinet
 const BUTTON_W = 84
 const JOYSTICK_W = 100
 
 export type CabinetButton = 'menu' | 'wallet' | 'faq'
 const BUTTONS: CabinetButton[] = ['menu', 'wallet', 'faq']
 
+export type CabinetVariant = 'desktop' | 'mobile'
+
+interface CabinetSpec {
+  w: number
+  h: number
+  screen: Rect
+  holes: Rect[]
+  marqueeSlot: Rect
+}
+
+export const CABINETS: Record<CabinetVariant, CabinetSpec & { panelBottom: number }> = {
+  desktop: withPanel(manifest['cabinet-desktop']),
+  mobile: withPanel(manifest['cabinet-mobile']),
+}
+
+function withPanel(spec: CabinetSpec) {
+  return { ...spec, panelBottom: Math.max(...spec.holes.map((hole) => hole.y + hole.h)) + 12 }
+}
+
 interface CabinetProps {
+  variant: CabinetVariant
   children?: ReactNode
   onButton?: (button: CabinetButton) => void
 }
 
-export const CABINET_SIZE = {
-  width: CABINET.w,
-  height: CABINET.h,
-  screen: CABINET.screen as Rect,
-  panelBottom: Math.max(...CABINET.holes.map((hole) => hole.y + hole.h)) + 12,
-  marqueeTop: CABINET.marqueeSlot.y,
-}
-
-export function Cabinet({ children, onButton }: CabinetProps) {
-  const { screen, holes } = CABINET
-  const slot = CABINET.marqueeSlot as Rect
-  const [stickHole, ...buttonHoles] = holes as Rect[]
+export function Cabinet({ variant, children, onButton }: CabinetProps) {
+  const { w, h, screen, holes, marqueeSlot: slot } = CABINETS[variant]
+  const [stickHole, ...buttonHoles] = holes
 
   return (
-    <div className="relative" style={{ width: CABINET.w, height: CABINET.h }}>
+    <div className="relative" style={{ width: w, height: h }}>
       <div
         className="absolute overflow-hidden bg-[#0a0812]"
         style={{ left: screen.x - 4, top: screen.y - 4, width: screen.w + 8, height: screen.h + 8 }}
@@ -36,7 +46,7 @@ export function Cabinet({ children, onButton }: CabinetProps) {
         <div className="crt pointer-events-none absolute inset-0" />
       </div>
 
-      <img src={art.cabinet} alt="" className="pixelated pointer-events-none absolute inset-0 size-full" />
+      <img src={art.cabinet[variant]} alt="" className="pixelated pointer-events-none absolute inset-0 size-full" />
 
       <div className="marquee-glow pointer-events-none absolute grid place-items-center" style={rectStyle(slot, 8)}>
         <img src={art.marquee} alt="Fransix Games" className="pixelated max-h-full max-w-full" />

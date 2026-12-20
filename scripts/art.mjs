@@ -120,7 +120,7 @@ async function save(name, img) {
 }
 
 // Splits a row of frames into equal cells, each bottom-aligned and horizontally centred.
-async function strip(name, img, count, axis = 'x') {
+async function strip(name, img, count, axis = 'x', prepare = () => ({})) {
   const parts = runs(img, axis, count)
   if (parts.length !== count) throw new Error(`${name}: expected ${count} frames, found ${parts.length}`)
   const frames = parts.map((part) =>
@@ -141,9 +141,11 @@ async function strip(name, img, count, axis = 'x') {
       frame.data.copy(sheet.data, ((oy + row) * sheet.width + ox) * 4, at(frame, box.x, box.y + row), at(frame, box.x + box.w, box.y + row))
     }
   })
+  const extra = prepare(sheet, { cellW, cellH })
   await save(name, sheet)
   manifest[name] = {
     ...manifest[name],
+    ...extra,
     frames: count,
     frameW: axis === 'x' ? cellW : sheet.width,
     frameH: axis === 'x' ? sheet.height : cellH,
@@ -226,43 +228,75 @@ async function scene() {
   }
 }
 
-async function cabinet() {
-  const cab = await load(process.env.CABINET ?? '21-')
-  let screen = { x: cab.width, y: cab.height, w: 0, h: 0 }
-  let sx1 = -1,
-    sy1 = -1
-  for (let y = 0; y < cab.height; y++) {
-    for (let x = 0; x < cab.width; x++) {
-      const i = at(cab, x, y)
-      if (cab.data[i + 3] > 200 && isKeyBlue(cab.data[i], cab.data[i + 1], cab.data[i + 2])) {
-        screen.x = Math.min(screen.x, x)
-        screen.y = Math.min(screen.y, y)
-        sx1 = Math.max(sx1, x)
-        sy1 = Math.max(sy1, y)
+function blueBox(img) {
+  let x0 = img.width,
+    y0 = img.height,
+    x1 = -1,
+    y1 = -1
+  for (let y = 0; y < img.height; y++) {
+    for (let x = 0; x < img.width; x++) {
+      const i = at(img, x, y)
+      if (img.data[i + 3] > 200 && isKeyBlue(img.data[i], img.data[i + 1], img.data[i + 2])) {
+        x0 = Math.min(x0, x)
+        y0 = Math.min(y0, y)
+        x1 = Math.max(x1, x)
+        y1 = Math.max(y1, y)
       }
     }
   }
+  return { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 }
+}
+
+// Repeats rows from the straight middle of the screen band so the screen reaches the target aspect.
+// The marquee, CRT corners and control panel are copied untouched.
+function stretchScreen(img, aspect) {
+  const screen = blueBox(img)
+  const extra = Math.round(screen.w / aspect - screen.h)
+  if (extra <= 0) return img
+  const from = screen.y + Math.round(screen.h * 0.25)
+  const to = screen.y + Math.round(screen.h * 0.75)
+  const band = to - from
+  const out = { width: img.width, height: img.height + extra, data: Buffer.alloc(img.width * (img.height + extra) * 4) }
+  const rowBytes = img.width * 4
+  img.data.copy(out.data, 0, 0, from * rowBytes)
+  for (let row = 0; row < band + extra; row++) {
+    const source = from + Math.floor((row * band) / (band + extra))
+    img.data.copy(out.data, (from + row) * rowBytes, source * rowBytes, (source + 1) * rowBytes)
+  }
+  img.data.copy(out.data, (to + extra) * rowBytes, to * rowBytes)
+  return out
+}
+
+async function cabinet(prefix, name, aspect) {
+  const cab = stretchScreen(await load(prefix), aspect)
+  const blue = blueBox(cab)
   keyColor(cab, isKeyBlue)
   const box = bbox(cab)
   const trimmed = crop(cab, box)
-  screen = { x: screen.x - box.x, y: screen.y - box.y, w: sx1 - screen.x + 1, h: sy1 - screen.y + 1 }
+  const screen = { x: blue.x - box.x, y: blue.y - box.y, w: blue.w, h: blue.h }
 
   const panel = { x: 0, y: screen.y + screen.h, w: trimmed.width, h: Math.floor(trimmed.height * 0.22) }
-  const buttonHoles = darkBlobs(trimmed, panel, 28, 150)
+  const holes = darkBlobs(trimmed, panel, 28, 150)
     .filter((blob) => blob.w >= 30 && blob.w <= 120 && blob.w > blob.h * 1.2 && blob.w < blob.h * 3)
     .sort((a, b) => b.area - a.area)
     .slice(0, 4)
     .sort((a, b) => a.x - b.x)
-
-  await save('cabinet', trimmed)
-  manifest.cabinet = { ...manifest.cabinet, screen, holes: buttonHoles.map(({ x, y, w, h }) => ({ x, y, w, h })) }
-
-  const marquee = await load('22-')
-  await save('marquee', crop(marquee, bbox(marquee)))
+    .map(({ x, y, w, h }) => ({ x, y, w, h }))
+  if (holes.length !== 4) throw new Error(`${name}: expected 4 control holes, found ${holes.length}`)
 
   // The marquee box is the dark recessed panel above the screen; find it as the largest dark blob up there.
-  const [slot] = darkBlobs(trimmed, { x: 0, y: 0, w: trimmed.width, h: screen.y }, 34, 800).sort((a, b) => b.area - a.area)
-  if (slot) manifest.cabinet.marqueeSlot = { x: slot.x, y: slot.y, w: slot.w, h: slot.h }
+  const [slot] = darkBlobs(trimmed, { x: 0, y: 0, w: trimmed.width, h: Math.round(screen.y * 0.66) }, 22, 800).sort(
+    (a, b) => b.area - a.area,
+  )
+  if (!slot) throw new Error(`${name}: marquee box not found`)
+
+  await save(name, trimmed)
+  manifest[name] = { ...manifest[name], screen, holes, marqueeSlot: { x: slot.x, y: slot.y, w: slot.w, h: slot.h } }
+}
+
+async function marquee() {
+  const img = await load('22-')
+  await save('marquee', crop(img, bbox(img)))
 }
 
 async function controls() {
@@ -270,6 +304,130 @@ async function controls() {
   const joystick = await load('24-')
   floodBackground(joystick)
   await strip('joystick', joystick, 3)
+}
+
+const has = (prefix) => files.some((file) => file.startsWith(prefix))
+
+const luma = (img, x, y) => {
+  const i = at(img, x, y)
+  return 0.3 * img.data[i] + 0.59 * img.data[i + 1] + 0.11 * img.data[i + 2]
+}
+
+const ICONS = [
+  'games',
+  'wallet',
+  'chain',
+  'nickname',
+  'faq',
+  'docs',
+  'leaderboard',
+  'help',
+  'history',
+  'stats',
+  'sound',
+  'mute',
+  'back',
+  'lock',
+  'undo',
+  'trophy',
+  'coin',
+  'watch',
+]
+
+async function batchTwo() {
+  if (has('32-')) {
+    const wheel = await load('32-')
+    const trimmed = crop(wheel, bbox(wheel))
+    await save('wheel', trimmed)
+    manifest.wheel.hub = { x: trimmed.width / 2, y: trimmed.height - trimmed.width / 2 }
+  }
+
+  if (has('33-')) {
+    const pointer = await load('33-')
+    const trimmed = crop(pointer, bbox(pointer))
+    await save('pointer', trimmed)
+    manifest.pointer.pivot = { x: trimmed.width / 2, y: trimmed.height - trimmed.width / 2 }
+  }
+
+  if (has('34-')) {
+    await strip('tv-head', await load('34-'), 2, 'x', (sheet, { cellW }) => {
+      const frame = crop(sheet, { x: 0, y: 0, w: cellW, h: sheet.height })
+      const screen = blueBox(frame)
+      keyColor(sheet, isKeyBlue)
+      return { screen }
+    })
+  }
+
+  if (has('40-')) {
+    const window = await load('40-')
+    const blue = blueBox(window)
+    keyColor(window, isKeyBlue)
+    const box = bbox(window)
+    const trimmed = crop(window, box)
+    const screen = { x: blue.x - box.x, y: blue.y - box.y, w: blue.w, h: blue.h }
+    const below = { x: 0, y: screen.y + screen.h, w: trimmed.width, h: trimmed.height - screen.y - screen.h }
+    const [label] = darkBlobs(trimmed, below, 40, 400).sort((a, b) => b.area - a.area)
+    await save('game-window', trimmed)
+    manifest['game-window'] = { ...manifest['game-window'], screen, label: label && { x: label.x, y: label.y, w: label.w, h: label.h } }
+  }
+
+  if (has('41-')) {
+    const tape = await load('41-')
+    await save('locked-tape', crop(tape, bbox(tape, 128)))
+  }
+
+  if (has('42-')) await strip('play-button', await load('42-'), 2, 'y')
+
+  if (has('43-')) {
+    const panel = await load('43-')
+    const trimmed = crop(panel, bbox(panel))
+    const mid = Math.floor(trimmed.height / 2)
+    let border = 0
+    while (border < trimmed.width / 4 && luma(trimmed, border, mid) < 60) border++
+    while (border < trimmed.width / 4 && !(luma(trimmed, border, mid) < 30 && luma(trimmed, border + 3, mid) < 30)) border++
+    await save('panel', trimmed)
+    manifest.panel.border = border
+  }
+
+  if (has('44-')) {
+    const sheet = await load('44-')
+    const rows = runs(sheet, 'y', 3)
+    const names = []
+    for (const [r, row] of rows.entries()) {
+      const band = crop(sheet, { x: 0, y: row.start, w: sheet.width, h: row.end - row.start + 1 })
+      for (const [c, col] of runs(band, 'x', 6).entries()) {
+        const cell = crop(band, { x: col.start, y: 0, w: col.end - col.start + 1, h: band.height })
+        const box = bbox(cell)
+        const side = Math.max(box.w, box.h)
+        const square = { width: side, height: side, data: Buffer.alloc(side * side * 4) }
+        const ox = Math.floor((side - box.w) / 2)
+        const oy = Math.floor((side - box.h) / 2)
+        for (let y = 0; y < box.h; y++) {
+          cell.data.copy(square.data, ((oy + y) * side + ox) * 4, at(cell, box.x, box.y + y), at(cell, box.x + box.w, box.y + y))
+        }
+        const name = ICONS[r * 6 + c]
+        await toSharp(square)
+          .resize(64, 64, { kernel: 'nearest' })
+          .webp({ lossless: true })
+          .toFile(path.join(OUT, `icon-${name}.webp`))
+        names.push(name)
+      }
+    }
+    manifest.icons = names
+  }
+
+  for (const [prefix, name] of [
+    ['50-', 'cover-letspin'],
+    ['51-', 'cover-flipside'],
+    ['52-', 'cover-overdrive'],
+  ]) {
+    if (!has(prefix)) continue
+    await sharp(find(prefix))
+      .resize(640, 640)
+      .webp({ quality: 82 })
+      .toFile(path.join(OUT, `${name}.webp`))
+    manifest[name] = { w: 640, h: 640 }
+  }
 }
 
 async function screenParts() {
@@ -282,9 +440,12 @@ async function screenParts() {
 }
 
 await scene()
-await cabinet()
+await cabinet('20-', 'cabinet-desktop', 0.74)
+await cabinet('21-', 'cabinet-mobile', 0.74)
+await marquee()
 await controls()
 await screenParts()
+await batchTwo()
 
 writeFileSync(path.join(OUT, 'manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`)
 console.log(JSON.stringify(manifest, null, 2))

@@ -1,5 +1,6 @@
 import buttons from '../assets/scene/buttons.webp'
-import cabinet from '../assets/scene/cabinet.webp'
+import cabinetDesktop from '../assets/scene/cabinet-desktop.webp'
+import cabinetMobile from '../assets/scene/cabinet-mobile.webp'
 import cityMid from '../assets/scene/city-mid.webp'
 import cityNear from '../assets/scene/city-near.webp'
 import crowdBack from '../assets/scene/crowd-back.webp'
@@ -23,7 +24,7 @@ export const art = {
   fan,
   haze: [haze1, haze2, haze3, haze4],
   crowd: { back: crowdBack, mid: crowdMid, front: crowdFront },
-  cabinet,
+  cabinet: { desktop: cabinetDesktop, mobile: cabinetMobile },
   marquee,
   buttons,
   joystick,

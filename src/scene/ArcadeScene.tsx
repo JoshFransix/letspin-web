@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { Backdrop, BACKDROP } from './Backdrop'
-import { Cabinet, CABINET_SIZE, type CabinetButton } from './Cabinet'
+import { Cabinet, CABINETS, type CabinetButton } from './Cabinet'
 import { Crowd } from './Crowd'
 import { useViewport } from './useViewport'
 
@@ -14,16 +14,21 @@ interface ArcadeSceneProps {
 function layout(w: number, h: number) {
   const cover = Math.max(w / BACKDROP.width, h / BACKDROP.height)
   const backdrop = { x: (w - BACKDROP.width * cover) / 2, y: h - BACKDROP.height * cover, scale: cover }
-  const crowd = { ...backdrop, y: backdrop.y + (w < h ? h * 0.07 : 0) }
+  const portrait = w < h * 0.9
+  const crowdScale = h / BACKDROP.height
+  const crowd = { x: 0, y: portrait ? h * 0.04 : 0, scale: crowdScale, width: w / crowdScale }
 
-  const { screen, panelBottom, marqueeTop } = CABINET_SIZE
-  const scale = Math.min((h * 0.44) / screen.h, (w * 0.84) / screen.w)
+  const variant = portrait ? 'mobile' : 'desktop'
+  const { screen, panelBottom } = CABINETS[variant]
+  const top = h * 0.01
+  const bottom = h * 0.87
+  const scale = Math.min((h * 0.58) / screen.h, (bottom - top) / panelBottom, (w * 0.88) / screen.w)
   const cabinet = {
     x: w / 2 - (screen.x + screen.w / 2) * scale,
-    y: Math.max(h * 0.8 - panelBottom * scale, h * 0.015 - marqueeTop * scale),
+    y: Math.max(bottom - panelBottom * scale, top),
     scale,
   }
-  return { backdrop, crowd, cabinet }
+  return { variant, backdrop, crowd, cabinet } as const
 }
 
 const place = ({ x, y, scale }: { x: number; y: number; scale: number }) => ({
@@ -33,7 +38,7 @@ const place = ({ x, y, scale }: { x: number; y: number; scale: number }) => ({
 
 export function ArcadeScene({ screen, onButton }: ArcadeSceneProps) {
   const { w, h } = useViewport()
-  const { backdrop, crowd, cabinet } = layout(w, h)
+  const { variant, backdrop, crowd, cabinet } = layout(w, h)
 
   return (
     <div className="bg-ink fixed inset-0 overflow-hidden select-none">
@@ -41,13 +46,15 @@ export function ArcadeScene({ screen, onButton }: ArcadeSceneProps) {
         <Backdrop />
       </div>
       <div className="absolute top-0 left-0" style={place(crowd)}>
-        <Crowd layer="back" />
+        <Crowd layer="back" width={crowd.width} />
       </div>
       <div className="absolute top-0 left-0" style={place(cabinet)}>
-        <Cabinet onButton={onButton}>{screen}</Cabinet>
+        <Cabinet variant={variant} onButton={onButton}>
+          {screen}
+        </Cabinet>
       </div>
       <div className="pointer-events-none absolute top-0 left-0" style={place(crowd)}>
-        <Crowd layer="front" />
+        <Crowd layer="front" width={crowd.width} />
       </div>
     </div>
   )
