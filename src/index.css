@@ -263,6 +263,36 @@
   }
 }
 
+.crowd-cheer {
+  animation: crowd-jump 0.26s steps(2, jump-none) 9 alternate;
+}
+
+.crowd-hype {
+  animation: crowd-hop 0.2s steps(2, jump-none) 5 alternate;
+}
+
+.crowd-groan {
+  animation: crowd-sink 1.4s ease-out;
+}
+
+@keyframes crowd-jump {
+  to {
+    transform: translate3d(0, -16px, 0);
+  }
+}
+
+@keyframes crowd-hop {
+  to {
+    transform: translate3d(0, -7px, 0);
+  }
+}
+
+@keyframes crowd-sink {
+  30% {
+    transform: translate3d(0, 8px, 0);
+  }
+}
+
 .crt {
   background:
     repeating-linear-gradient(to bottom, rgb(0 0 0 / 0.22) 0 1px, transparent 1px 3px),

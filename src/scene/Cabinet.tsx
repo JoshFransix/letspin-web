@@ -1,8 +1,9 @@
 import { useState, type CSSProperties, type ReactNode } from 'react'
+import { sfx } from '../arcade/fx'
 import { art, manifest, type Rect } from './art'
 
 const BUTTON_W = 84
-const JOYSTICK_W = 80
+const JOYSTICK_W = 92
 
 export type CabinetButton = 'menu' | 'wallet' | 'faq'
 const BUTTONS: CabinetButton[] = ['menu', 'wallet', 'faq']
@@ -34,7 +35,8 @@ interface CabinetProps {
 
 export function Cabinet({ variant, children, onButton }: CabinetProps) {
   const { w, h, screen, holes, marqueeSlot: slot } = CABINETS[variant]
-  const [stickHole, ...buttonHoles] = holes
+  const buttonHoles = holes.slice(0, -1)
+  const stickHole = holes[holes.length - 1]
 
   return (
     <div className="relative" style={{ width: w, height: h }}>
@@ -88,7 +90,10 @@ function ArcadeButton({ hole, index, label, onPress }: { hole: Rect; index: numb
         height,
         ...frameStyle(art.buttons, manifest.buttons.frames, index * 2 + (down ? 1 : 0)),
       }}
-      onPointerDown={() => setDown(true)}
+      onPointerDown={() => {
+        setDown(true)
+        sfx.press()
+      }}
       onPointerUp={() => setDown(false)}
       onPointerLeave={() => setDown(false)}
       onClick={onPress}
@@ -105,14 +110,17 @@ function Joystick({ hole }: { hole: Rect }) {
       className="pixelated absolute bg-no-repeat"
       style={{
         left: hole.x + hole.w / 2 - JOYSTICK_W / 2,
-        top: hole.y + hole.h - height + 30,
+        top: hole.y + hole.h - height + 14,
         width: JOYSTICK_W,
         height,
         ...frameStyle(art.joystick, manifest.joystick.frames, tilt),
       }}
       onPointerEnter={() => setTilt(1)}
       onPointerLeave={() => setTilt(0)}
-      onPointerDown={() => setTilt(2)}
+      onPointerDown={() => {
+        setTilt(2)
+        sfx.move()
+      }}
       onPointerUp={() => setTilt(1)}
     />
   )
