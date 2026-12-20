@@ -1,17 +1,22 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router'
 import { useAccount } from 'wagmi'
 import { useMyNickname } from '../../hooks/queries'
 import { NICKNAME_MAX, useSetNickname } from '../../hooks/useSetNickname'
-import { PixelButton, ScreenTitle } from '../ui'
+import { sfx } from '../fx'
+import { PanelLayout, usePanels } from '../panel'
+import { PixelButton } from '../ui'
 
 export function Nickname() {
   const current = useMyNickname()
-  return <NicknameForm key={current ?? ''} current={current} />
+  return (
+    <PanelLayout title="Set nickname">
+      <NicknameForm key={current ?? ''} current={current} />
+    </PanelLayout>
+  )
 }
 
 function NicknameForm({ current }: { current: string | null }) {
-  const navigate = useNavigate()
+  const { closePanel } = usePanels()
   const { isConnected } = useAccount()
   const [value, setValue] = useState(current ?? '')
   const save = useSetNickname()
@@ -19,16 +24,18 @@ function NicknameForm({ current }: { current: string | null }) {
 
   async function submit(event: React.FormEvent) {
     event.preventDefault()
-    if (await save.execute(trimmed)) navigate(-1)
+    if (await save.execute(trimmed)) {
+      sfx.coin()
+      closePanel()
+    } else if (isConnected) {
+      sfx.error()
+    }
   }
 
   return (
-    <form onSubmit={submit} className="flex h-full flex-col">
-      <ScreenTitle>Set nickname</ScreenTitle>
-      <p className="text-mint/70 mt-2 text-center text-[12px] leading-snug uppercase">
-        Saved on-chain. Shown on your podium in every room.
-      </p>
-      <div className="flex flex-1 flex-col justify-center">
+    <form onSubmit={submit} className="flex h-full flex-col gap-4">
+      <p className="text-mint/70 text-center text-[12px] leading-snug uppercase">Saved on-chain. Shown on your podium in every room.</p>
+      <div>
         <input
           autoFocus
           value={value}
@@ -47,7 +54,7 @@ function NicknameForm({ current }: { current: string | null }) {
         type="submit"
         tone="solid"
         size="lg"
-        className="w-full"
+        className="mt-auto w-full"
         disabled={save.busy || (isConnected && (!trimmed || trimmed === current))}
       >
         {save.status === 'signing'

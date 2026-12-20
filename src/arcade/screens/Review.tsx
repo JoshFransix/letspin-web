@@ -5,6 +5,7 @@ import { lastCharacter, payoutFor, rememberCharacter } from '../../game/rooms'
 import { useLobby } from '../../hooks/queries'
 import { useJoinRoom } from '../../hooks/useJoinRoom'
 import { eth } from '../../lib/format'
+import { sfx } from '../fx'
 import { Icon } from '../Icon'
 import { ROSTER } from '../roster'
 import { PixelButton, ScreenTitle } from '../ui'
@@ -26,13 +27,21 @@ export function Review() {
   if (!slot) return null
 
   const short = balance !== undefined && balance.value < BigInt(slot.betAmount)
-  const pick = (step: number) => setFighter((id) => (id + step + ROSTER.length) % ROSTER.length)
+  const pick = (step: number) => {
+    sfx.move()
+    setFighter((id) => (id + step + ROSTER.length) % ROSTER.length)
+  }
 
   async function giveItToMe() {
     if (!slot) return
     rememberCharacter(fighter)
     const roomId = await join.execute(size, slot.betAmount, fighter)
-    if (roomId) navigate(`/rooms/${roomId}`)
+    if (roomId) {
+      sfx.coin()
+      navigate(`/rooms/${roomId}`)
+    } else if (isConnected) {
+      sfx.error()
+    }
   }
 
   return (

@@ -1,16 +1,8 @@
 import { createContext, useCallback, useContext, type ReactNode } from 'react'
-import { matchRoutes, useLocation, useNavigate, type Location } from 'react-router'
+import { useLocation, useNavigate, type Location } from 'react-router'
 import { sfx } from './fx'
+import { isPanelPath } from './paths'
 import { ScreenTitle } from './ui'
-
-export const PANEL_PATHS = ['/nickname', '/leaderboard', '/players/:address', '/faq', '/claim']
-
-export function isPanelPath(pathname: string) {
-  return matchRoutes(
-    PANEL_PATHS.map((path) => ({ path })),
-    pathname,
-  ) !== null
-}
 
 type PanelState = { background?: Location } | null
 

@@ -3,8 +3,10 @@ import { useLocation, useNavigate } from 'react-router'
 import { useAccount } from 'wagmi'
 import { env } from '../lib/env'
 import { etherscan } from '../lib/format'
+import { sfx } from './fx'
 import { GAMES } from './games'
 import type { IconName } from './Icon'
+import { usePanels } from './panel'
 
 export interface NavItem {
   key: string
@@ -21,7 +23,9 @@ export function useNav(): { games: NavItem[]; links: NavItem[] } {
   const { pathname, search } = useLocation()
   const { address } = useAccount()
   const { open } = useAppKit()
+  const { openPanel } = usePanels()
   const selected = new URLSearchParams(search).get('game') ?? 'letspin'
+  const mine = address && `/players/${address.toLowerCase()}`
 
   const games = GAMES.map<NavItem>((game) => ({
     key: game.slug,
@@ -30,7 +34,10 @@ export function useNav(): { games: NavItem[]; links: NavItem[] } {
     label: game.title,
     locked: game.locked,
     active: pathname === '/' && selected === game.slug,
-    run: () => navigate(game.slug === 'letspin' ? '/' : `/?game=${game.slug}`),
+    run: () => {
+      sfx.move()
+      navigate(game.slug === 'letspin' ? '/' : `/?game=${game.slug}`)
+    },
   }))
 
   const links: NavItem[] = [
@@ -46,15 +53,16 @@ export function useNav(): { games: NavItem[]; links: NavItem[] } {
       label: 'Contract',
       run: () => window.open(etherscan.address(env.contractAddress), '_blank', 'noopener'),
     },
-    { key: 'nickname', icon: 'nickname', label: 'Set nickname', active: pathname === '/nickname', run: () => navigate('/nickname') },
+    { key: 'nickname', icon: 'nickname', label: 'Set nickname', active: pathname === '/nickname', run: () => openPanel('/nickname') },
+    { key: 'history', icon: 'history', label: 'My games', active: pathname === mine, run: () => (mine ? openPanel(mine) : void open()) },
+    { key: 'faq', icon: 'faq', label: 'FAQ', active: pathname === '/faq', run: () => openPanel('/faq') },
     {
-      key: 'history',
-      icon: 'history',
-      label: 'My games',
-      run: () => (address ? navigate(`/players/${address.toLowerCase()}`) : void open()),
+      key: 'leaderboard',
+      icon: 'leaderboard',
+      label: 'Leaderboard',
+      active: pathname === '/leaderboard',
+      run: () => openPanel('/leaderboard'),
     },
-    { key: 'faq', icon: 'faq', label: 'FAQ', run: () => navigate('/fairness') },
-    { key: 'leaderboard', icon: 'leaderboard', label: 'Leaderboard', run: () => navigate('/leaderboard') },
   ]
 
   return { games, links }

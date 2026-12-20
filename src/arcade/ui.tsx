@@ -1,13 +1,24 @@
 import type { ButtonHTMLAttributes, CSSProperties, ReactNode } from 'react'
 import { art, manifest } from '../scene/art'
+import { sfx } from './fx'
 
 interface PixelButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   tone?: 'solid' | 'line' | 'danger'
   size?: 'md' | 'lg'
 }
 
-export function PixelButton({ tone = 'line', size = 'md', className = '', type = 'button', ...props }: PixelButtonProps) {
-  return <button type={type} className={`pixel-btn pixel-btn-${tone} pixel-btn-${size} ${className}`} {...props} />
+export function PixelButton({ tone = 'line', size = 'md', className = '', type = 'button', onPointerDown, ...props }: PixelButtonProps) {
+  return (
+    <button
+      type={type}
+      className={`pixel-btn pixel-btn-${tone} pixel-btn-${size} ${className}`}
+      onPointerDown={(event) => {
+        sfx.click()
+        onPointerDown?.(event)
+      }}
+      {...props}
+    />
+  )
 }
 
 // Nine-slice frame cut from the generated panel art.

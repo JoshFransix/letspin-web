@@ -1,10 +1,8 @@
 import { motion } from 'motion/react'
-import { useState } from 'react'
 import { Icon } from './Icon'
 import { useNav, type NavItem } from './nav'
 
-export function SideRail() {
-  const [open, setOpen] = useState(false)
+export function SideRail({ open, onToggle }: { open: boolean; onToggle: () => void }) {
   const { games, links } = useNav()
 
   return (
@@ -14,7 +12,7 @@ export function SideRail() {
       transition={{ type: 'spring', stiffness: 500, damping: 40 }}
       className="font-pixel flex flex-col gap-2 select-none"
     >
-      <RailTile icon="back" flip={!open} label={open ? 'Close' : 'Menu'} open={open} onClick={() => setOpen((value) => !value)} />
+      <RailTile icon="back" flip={!open} label={open ? 'Close' : 'Menu'} open={open} onClick={onToggle} />
       <Group items={games} open={open} />
       <Group items={links} open={open} />
     </motion.nav>

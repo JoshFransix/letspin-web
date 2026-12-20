@@ -1,23 +1,34 @@
 import { useAppKit } from '@reown/appkit/react'
-import { useNavigate } from 'react-router'
 import { useAccount } from 'wagmi'
 import { useMyNickname } from '../hooks/queries'
-import { displayName } from '../lib/format'
+import { useCredits } from '../hooks/useRoomActions'
+import { displayName, eth } from '../lib/format'
+import { sfx } from './fx'
 import { Icon, type IconName } from './Icon'
+import { usePanels } from './panel'
 import { sound, useMuted } from './sound'
+import { Blink } from './ui'
 
 export function UpMenu() {
-  const navigate = useNavigate()
   const { address } = useAccount()
   const { open } = useAppKit()
+  const { openPanel } = usePanels()
   const nickname = useMyNickname()
+  const { data: owed } = useCredits()
   const muted = useMuted()
 
   const shortcuts: { icon: IconName; label: string; run: () => void }[] = [
-    { icon: 'help', label: 'FAQ', run: () => navigate('/fairness') },
-    { icon: 'history', label: 'My games', run: () => (address ? navigate(`/players/${address.toLowerCase()}`) : void open()) },
-    { icon: 'stats', label: 'Leaderboard', run: () => navigate('/leaderboard') },
-    { icon: muted ? 'mute' : 'sound', label: muted ? 'Sound off' : 'Sound on', run: sound.toggle },
+    { icon: 'help', label: 'FAQ', run: () => openPanel('/faq') },
+    { icon: 'history', label: 'My games', run: () => (address ? openPanel(`/players/${address.toLowerCase()}`) : void open()) },
+    { icon: 'stats', label: 'Leaderboard', run: () => openPanel('/leaderboard') },
+    {
+      icon: muted ? 'mute' : 'sound',
+      label: muted ? 'Sound off' : 'Sound on',
+      run: () => {
+        sound.toggle()
+        sfx.click()
+      },
+    },
   ]
 
   return (
@@ -29,6 +40,15 @@ export function UpMenu() {
       >
         {address ? displayName(nickname, address) : 'Connect wallet'}
       </button>
+      {owed !== undefined && owed > 0n && (
+        <button
+          type="button"
+          onClick={() => openPanel('/claim')}
+          className="border-amber text-amber hover:bg-amber/15 block w-full border-2 bg-black/50 px-2 py-0.5 text-center text-[13px] font-bold uppercase"
+        >
+          <Blink>Claim {eth(owed)} ETH</Blink>
+        </button>
+      )}
       <div className="flex justify-around">
         {shortcuts.map((shortcut) => (
           <button

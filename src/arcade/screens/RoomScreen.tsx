@@ -1,5 +1,6 @@
 import { motion } from 'motion/react'
-import { Link, useNavigate, useParams } from 'react-router'
+import { useEffect, useRef } from 'react'
+import { useNavigate, useParams } from 'react-router'
 import { useAccount } from 'wagmi'
 import { isSlow, isStalled, refundOpensAt } from '../../game/rooms'
 import { useRoom } from '../../hooks/queries'
@@ -7,6 +8,7 @@ import { useLeaveRoom, useRefundRoom } from '../../hooks/useRoomActions'
 import type { Room } from '../../lib/api'
 import { displayName, eth, etherscan, timeAgo } from '../../lib/format'
 import { art } from '../../scene/art'
+import { crowd, sfx } from '../fx'
 import { fighter } from '../roster'
 import { Blink, PixelButton, ScreenTitle, Segments } from '../ui'
 
@@ -32,9 +34,7 @@ export function RoomScreen() {
       <Centered>
         <p className="text-[15px] font-bold text-white uppercase">Room #{id} isn't here</p>
         <p className="text-mint/70 mt-2 text-[12px] uppercase">It may not exist yet, or the indexer is catching up</p>
-        <Link to="/play" className="mt-5">
-          <PixelButton>Back to rooms</PixelButton>
-        </Link>
+        <BackToRooms />
       </Centered>
     )
   }
@@ -46,6 +46,7 @@ function RoomState({ room }: { room: Room }) {
   const { address } = useAccount()
   const me = address?.toLowerCase()
   const seated = room.players.some((player) => player.address === me)
+  useRoomReactions(room, me)
 
   if (room.phase === 'waiting') return <Waiting room={room} seated={seated} />
   if (room.phase === 'refunded') return <Refunded room={room} />
@@ -150,11 +151,7 @@ function Refunded({ room }: { room: Room }) {
       <p className="text-mint/80 mt-3 px-2 text-[12px] leading-snug uppercase">
         All {room.playerCount} players got their {eth(room.betAmount)} ETH back. Nobody won or lost.
       </p>
-      <Link to={`/play/${room.size}`} className="mt-5 w-full">
-        <PixelButton tone="solid" className="w-full">
-          Play again
-        </PixelButton>
-      </Link>
+      <PlayAgain size={room.size} className="mt-5" />
       {room.completedTx && <TxLink hash={room.completedTx}>Refund transaction</TxLink>}
     </Centered>
   )
@@ -179,11 +176,7 @@ function Result({ room, me }: { room: Room; me?: string }) {
           <p className="text-amber mt-3 text-[18px] font-bold">+{eth(room.payout ?? '0')} ETH</p>
         </motion.div>
       )}
-      <Link to={`/play/${room.size}`} className="mt-6 w-full">
-        <PixelButton tone="solid" size="lg" className="w-full">
-          {mine ? 'Go again' : 'Play again'}
-        </PixelButton>
-      </Link>
+      <PlayAgain size={room.size} className="mt-6" label={mine ? 'Go again' : 'Play again'} />
       {room.completedTx && <TxLink hash={room.completedTx}>Payout transaction</TxLink>}
     </Centered>
   )
@@ -218,4 +211,50 @@ function TxLink({ hash, children }: { hash: string; children: string }) {
 
 function Centered({ children }: { children: React.ReactNode }) {
   return <div className="flex h-full flex-col items-center justify-center text-center">{children}</div>
+}
+
+function BackToRooms() {
+  const navigate = useNavigate()
+  return (
+    <PixelButton className="mt-5" onClick={() => navigate('/play')}>
+      Back to rooms
+    </PixelButton>
+  )
+}
+
+function PlayAgain({ size, className, label = 'Play again' }: { size: number; className: string; label?: string }) {
+  const navigate = useNavigate()
+  return (
+    <PixelButton tone="solid" size="lg" className={`w-full ${className}`} onClick={() => navigate(`/play/${size}`)}>
+      {label}
+    </PixelButton>
+  )
+}
+
+// The crowd and sound react to what the indexer reports; the first render only records the starting state.
+function useRoomReactions(room: Room, me?: string) {
+  const previous = useRef({ phase: room.phase, count: room.playerCount })
+
+  useEffect(() => {
+    const before = previous.current
+    previous.current = { phase: room.phase, count: room.playerCount }
+
+    if (room.phase === 'waiting' && room.playerCount > before.count) {
+      sfx.join()
+      crowd.react('hype')
+    }
+    if (room.phase === 'waiting' && room.playerCount < before.count) sfx.leave()
+    if (before.phase === room.phase) return
+
+    if (room.phase === 'spinning') {
+      sfx.start()
+      crowd.react('hype')
+    }
+    if (room.phase === 'settled') {
+      if (room.winner === me) sfx.win()
+      else sfx.lose()
+      crowd.react('cheer')
+    }
+    if (room.phase === 'refunded') crowd.react('groan')
+  }, [room.phase, room.playerCount, room.winner, me])
 }

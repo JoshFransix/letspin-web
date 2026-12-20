@@ -7,7 +7,6 @@ type Watch = readonly ['lobby:watch'] | readonly ['room:watch', string]
 
 let socket: Socket | undefined
 const watches = new Set<Watch>()
-const statusListeners = new Set<() => void>()
 
 function connection(): Socket {
   if (socket) return socket
@@ -15,9 +14,7 @@ function connection(): Socket {
   // Server-side rooms are per connection, so every reconnect has to re-join them.
   socket.on('connect', () => {
     for (const [event, arg] of watches) socket!.emit(event, arg)
-    statusListeners.forEach((notify) => notify())
   })
-  socket.on('disconnect', () => statusListeners.forEach((notify) => notify()))
   return socket
 }
 
@@ -34,12 +31,6 @@ function watch(entry: Watch): () => void {
 export const live = {
   watchLobby: () => watch(['lobby:watch'] as const),
   watchRoom: (id: string) => watch(['room:watch', id] as const),
-  isConnected: () => socket?.connected ?? false,
-  onStatus(listener: () => void) {
-    connection()
-    statusListeners.add(listener)
-    return () => void statusListeners.delete(listener)
-  },
 }
 
 export function syncRoomsInto(client: QueryClient): () => void {

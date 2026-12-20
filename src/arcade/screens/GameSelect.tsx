@@ -2,6 +2,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useState, type CSSProperties } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { art, manifest } from '../../scene/art'
+import { sfx } from '../fx'
 import { GAMES, type ArcadeGame } from '../games'
 import { Icon } from '../Icon'
 
@@ -19,6 +20,7 @@ export function GameSelect() {
   const game = GAMES[index]
 
   function go(step: number) {
+    sfx.move()
     const next = GAMES[(index + step + GAMES.length) % GAMES.length]
     setDirection(step)
     setParams(next.slug === 'letspin' ? {} : { game: next.slug }, { replace: true })
@@ -28,11 +30,16 @@ export function GameSelect() {
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'ArrowLeft') go(-1)
       if (event.key === 'ArrowRight') go(1)
-      if (event.key === 'Enter' && !game.locked) navigate('/play')
+      if (event.key === 'Enter' && !game.locked) start()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   })
+
+  function start() {
+    sfx.start()
+    navigate('/play')
+  }
 
   return (
     <div className="flex h-full flex-col items-center">
@@ -61,7 +68,7 @@ export function GameSelect() {
 
       <p className="text-mint/80 mt-2 min-h-[30px] px-4 text-center text-[13px] leading-snug">{game.tagline}</p>
 
-      <PlayButton disabled={game.locked} onClick={() => navigate('/play')} />
+      <PlayButton disabled={game.locked} onClick={start} />
 
       <div className="mt-2 flex gap-2">
         {GAMES.map((item, i) => (

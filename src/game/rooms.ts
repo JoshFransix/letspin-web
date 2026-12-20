@@ -1,10 +1,3 @@
-const LABELS: Record<number, string> = {
-  2: 'Head to head',
-  3: 'Three way',
-  5: 'Five stack',
-  10: 'Full table',
-}
-
 // Matches REFUND_AFTER in the contract, which is also when Chainlink drops an unanswered request.
 const REFUND_AFTER_MS = 24 * 60 * 60_000
 const SLOW_AFTER_MS = 10 * 60_000
@@ -28,10 +21,6 @@ export function isStalled(room: DrawTiming, now = Date.now()): boolean {
 export function isSlow(room: DrawTiming, now = Date.now()): boolean {
   const started = drawStarted(room)
   return started !== null && now - started >= SLOW_AFTER_MS
-}
-
-export function roomLabel(size: number): string {
-  return LABELS[size] ?? `${size} seats`
 }
 
 export function payoutFor(betAmount: string, size: number): bigint {

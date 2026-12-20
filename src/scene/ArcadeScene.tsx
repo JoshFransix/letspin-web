@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { Backdrop, BACKDROP } from './Backdrop'
-import { Cabinet, CABINETS, type CabinetButton } from './Cabinet'
+import { Cabinet, CABINETS, type CabinetButton, type CabinetVariant } from './Cabinet'
 import { Crowd } from './Crowd'
 import { useViewport } from './useViewport'
 
@@ -15,7 +15,7 @@ interface ArcadeSceneProps {
 function layout(w: number, h: number) {
   const cover = Math.max(w / BACKDROP.width, h / BACKDROP.height)
   const backdrop = { x: (w - BACKDROP.width * cover) / 2, y: h - BACKDROP.height * cover, scale: cover }
-  const portrait = w < h * 0.9
+  const portrait = isPortrait(w, h)
   const crowdScale = h / BACKDROP.height
   const crowd = { x: 0, y: portrait ? h * 0.04 : 0, scale: crowdScale, width: w / crowdScale }
 
@@ -30,6 +30,13 @@ function layout(w: number, h: number) {
     scale,
   }
   return { variant, backdrop, crowd, cabinet } as const
+}
+
+const isPortrait = (w: number, h: number) => w < h * 0.9
+
+export function useArcadeVariant(): CabinetVariant {
+  const { w, h } = useViewport()
+  return isPortrait(w, h) ? 'mobile' : 'desktop'
 }
 
 const place = ({ x, y, scale }: { x: number; y: number; scale: number }) => ({

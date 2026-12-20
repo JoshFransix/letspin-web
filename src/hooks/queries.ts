@@ -20,10 +20,6 @@ export function useRoom(id: string) {
   })
 }
 
-export function useRecent() {
-  return useQuery({ queryKey: queryKeys.recent, queryFn: () => api.recent(12) })
-}
-
 export function useLeaderboard() {
   return useQuery({ queryKey: queryKeys.leaderboard, queryFn: () => api.leaderboard(50), placeholderData: keepPreviousData })
 }
