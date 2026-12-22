@@ -1,4 +1,3 @@
-import { motion } from 'motion/react'
 import { Icon } from './Icon'
 import { useNav, type NavItem } from './nav'
 
@@ -6,16 +5,11 @@ export function SideRail({ open, onToggle }: { open: boolean; onToggle: () => vo
   const { games, links } = useNav()
 
   return (
-    <motion.nav
-      aria-label="Arcade"
-      layout
-      transition={{ type: 'spring', stiffness: 500, damping: 40 }}
-      className="font-pixel flex flex-col gap-2 select-none"
-    >
+    <nav aria-label="Arcade" className="font-pixel flex flex-col gap-2 select-none">
       <RailTile icon="back" flip={!open} label={open ? 'Close' : 'Menu'} open={open} onClick={onToggle} />
       <Group items={games} open={open} />
       <Group items={links} open={open} />
-    </motion.nav>
+    </nav>
   )
 }
 
@@ -49,30 +43,34 @@ interface RailTileProps {
   onClick: () => void
 }
 
+// Every tile shares one width so the rail slides open as a single block instead of each row resizing on its own.
 function RailTile({ icon, label, code, locked, active, flip, open, onClick }: RailTileProps) {
   return (
-    <motion.button
-      layout
+    <button
       type="button"
       onClick={onClick}
       title={open ? undefined : label}
-      className={`group flex h-11 items-center gap-3 border-2 px-[9px] text-left text-[13px] font-bold uppercase transition-colors ${
-        active ? 'border-mint bg-mint/25 text-white' : 'border-mint/80 text-mint bg-[#071a10]/90 hover:bg-[#0b3d24]'
-      } ${locked ? 'text-mint/45' : ''}`}
+      aria-label={label}
+      className={`flex h-11 items-center gap-3 overflow-hidden border-2 px-2.25 text-left text-[13px] font-bold uppercase transition-[width,background-color] duration-200 ease-out ${
+        open ? 'w-58' : 'w-11'
+      } ${active ? 'border-mint bg-mint/25 text-white' : 'border-mint/80 text-mint bg-[#071a10]/90 hover:bg-[#0b3d24]'} ${
+        locked ? 'text-mint/45' : ''
+      }`}
     >
-      <span className="relative grid size-[22px] place-items-center">
+      <span className="grid size-5.5 shrink-0 place-items-center">
         {code ? (
-          <span className="[border-width:1.5px] border-current px-[2px] text-[9px] leading-[14px]">{code}</span>
+          <span className="border-[1.5px] border-current px-0.5 text-[8px] leading-3.25 whitespace-nowrap">{code}</span>
         ) : (
           <Icon name={icon} size={22} flip={flip} />
         )}
       </span>
-      {open && (
-        <motion.span initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex items-center gap-2 pr-2 whitespace-nowrap">
-          {label}
-          {locked && <Icon name="lock" size={12} />}
-        </motion.span>
-      )}
-    </motion.button>
+      <span
+        aria-hidden
+        className={`flex items-center gap-2 whitespace-nowrap transition-opacity ${open ? 'opacity-100 delay-100 duration-150' : 'opacity-0 duration-75'}`}
+      >
+        {label}
+        {locked && <Icon name="lock" size={12} />}
+      </span>
+    </button>
   )
 }
