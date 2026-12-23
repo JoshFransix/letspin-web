@@ -23,6 +23,12 @@
     overflow-x: hidden;
   }
 
+  button:not(:disabled),
+  [role='button'],
+  summary {
+    cursor: pointer;
+  }
+
   ::selection {
     background: rgb(255 79 216 / 0.35);
   }
@@ -81,6 +87,13 @@
     box-shadow 80ms,
     background-color 150ms,
     color 150ms;
+}
+
+.screen-scroll {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(62 240 138 / 0.5) transparent;
 }
 
 .pixel-btn:active:not(:disabled) {

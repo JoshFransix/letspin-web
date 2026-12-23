@@ -20,6 +20,10 @@ export type IconName =
   | 'trophy'
   | 'coin'
   | 'watch'
+  | 'github'
+  | 'x'
+  | 'linkedin'
+  | 'globe'
 
 interface IconProps {
   name: IconName
@@ -30,7 +34,7 @@ interface IconProps {
 
 // Drawn as a mask so one sprite can take any text colour, hover states included.
 export function Icon({ name, size = 18, className = '', flip = false }: IconProps) {
-  const url = `url(${art.icons[name]})`
+  const url = `url("${art.icons[name]}")`
   const style: CSSProperties = {
     width: size,
     height: size,

@@ -2,13 +2,14 @@ import { Icon } from './Icon'
 import { useNav, type NavItem } from './nav'
 
 export function SideRail({ open, onToggle }: { open: boolean; onToggle: () => void }) {
-  const { games, links } = useNav()
+  const { games, links, socials } = useNav()
 
   return (
     <nav aria-label="Arcade" className="font-pixel flex flex-col gap-2 select-none">
       <RailTile icon="back" flip={!open} label={open ? 'Close' : 'Menu'} open={open} onClick={onToggle} />
       <Group items={games} open={open} />
       <Group items={links} open={open} />
+      <Group items={socials} open={open} />
     </nav>
   )
 }

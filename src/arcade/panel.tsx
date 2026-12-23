@@ -48,7 +48,7 @@ export function PanelLayout({ title, children }: { title: string; children: Reac
             X
           </button>
         </header>
-        <div className="min-h-0 flex-1 overflow-y-auto p-5">{children}</div>
+        <div className="screen-scroll min-h-0 flex-1 p-5">{children}</div>
       </div>
     )
   }
@@ -56,7 +56,7 @@ export function PanelLayout({ title, children }: { title: string; children: Reac
   return (
     <div className="flex h-full flex-col">
       <ScreenTitle>{title}</ScreenTitle>
-      <div className="mt-2 min-h-0 flex-1 overflow-y-auto pr-1">{children}</div>
+      <div className="screen-scroll mt-2 min-h-0 flex-1 pr-1">{children}</div>
       <button type="button" onClick={closePanel} className="text-mint/70 mt-2 self-center text-[13px] uppercase hover:text-white">
         Back
       </button>

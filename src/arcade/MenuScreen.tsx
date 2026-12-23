@@ -3,7 +3,7 @@ import { Icon } from './Icon'
 import { useNav, type NavItem } from './nav'
 
 export function MenuScreen({ onPick }: { onPick: () => void }) {
-  const { games, links } = useNav()
+  const { games, links, socials } = useNav()
 
   return (
     <motion.div
@@ -11,7 +11,7 @@ export function MenuScreen({ onPick }: { onPick: () => void }) {
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -12 }}
       transition={{ duration: 0.18 }}
-      className="absolute inset-0 z-20 overflow-y-auto bg-[#05030b]/95 p-3"
+      className="screen-scroll absolute inset-0 z-20 bg-[#05030b]/95 p-3"
     >
       <div className="border-mint/80 border-2">
         <Row item={{ key: 'games', icon: 'games', label: 'Games', run: () => {} }} heading />
@@ -24,6 +24,19 @@ export function MenuScreen({ onPick }: { onPick: () => void }) {
           <div key={item.key} className="border-mint/80 border-2">
             <Row item={item} onPick={onPick} />
           </div>
+        ))}
+      </div>
+      <div className="mt-3 flex justify-center gap-2">
+        {socials.map((item) => (
+          <button
+            key={item.key}
+            type="button"
+            aria-label={item.label}
+            onClick={item.run}
+            className="border-mint/80 text-mint grid size-10 place-items-center border-2 hover:bg-[#0b3d24] hover:text-white"
+          >
+            <Icon name={item.icon} size={20} />
+          </button>
         ))}
       </div>
     </motion.div>

@@ -17,7 +17,7 @@ export function ChooseSize() {
         game size:
       </ScreenTitle>
 
-      <div className="mt-3 flex-1 space-y-2.5 overflow-y-auto px-1 pb-1">
+      <div className="screen-scroll mt-3 min-h-0 flex-1 space-y-2.5 px-1 pb-1">
         {isError && <p className="text-pink text-center text-[13px]">Can't reach the game server. Retrying.</p>}
         {isPending
           ? Array.from({ length: 4 }, (_, i) => <div key={i} className="bg-mint/10 h-[52px] animate-pulse" />)

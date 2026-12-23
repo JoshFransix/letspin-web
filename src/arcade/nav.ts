@@ -18,7 +18,16 @@ export interface NavItem {
   run: () => void
 }
 
-export function useNav(): { games: NavItem[]; links: NavItem[] } {
+const SOCIALS = [
+  { key: 'github', icon: 'github', label: 'GitHub', href: 'https://github.com/joshfransix' },
+  { key: 'x', icon: 'x', label: 'X', href: 'https://x.com/joshfransix' },
+  { key: 'linkedin', icon: 'linkedin', label: 'LinkedIn', href: 'https://linkedin.com/in/joshfransix' },
+  { key: 'site', icon: 'globe', label: 'joshfransix.work', href: 'https://joshfransix.work' },
+] as const
+
+const socials: NavItem[] = SOCIALS.map(({ href, ...item }) => ({ ...item, run: () => window.open(href, '_blank', 'noopener') }))
+
+export function useNav(): { games: NavItem[]; links: NavItem[]; socials: NavItem[] } {
   const navigate = useNavigate()
   const { pathname, search } = useLocation()
   const { address } = useAccount()
@@ -65,5 +74,5 @@ export function useNav(): { games: NavItem[]; links: NavItem[] } {
     },
   ]
 
-  return { games, links }
+  return { games, links, socials }
 }

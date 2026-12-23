@@ -1,3 +1,4 @@
+import { motion } from 'motion/react'
 import { useState, type CSSProperties } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router'
 import { useAccount, useBalance } from 'wagmi'
@@ -20,6 +21,7 @@ export function Review() {
   const { address, isConnected } = useAccount()
   const { data: balance } = useBalance({ address, query: { enabled: isConnected } })
   const [fighter, setFighter] = useState(() => lastCharacter() ?? Math.floor(Math.random() * ROSTER.length))
+  const [direction, setDirection] = useState(1)
   const join = useJoinRoom()
 
   const slot = lobby?.slots.find((candidate) => candidate.size === size)
@@ -29,6 +31,7 @@ export function Review() {
   const short = balance !== undefined && balance.value < BigInt(slot.betAmount)
   const pick = (step: number) => {
     sfx.move()
+    setDirection(step)
     setFighter((id) => (id + step + ROSTER.length) % ROSTER.length)
   }
 
@@ -44,58 +47,95 @@ export function Review() {
     }
   }
 
+  const color = ROSTER[fighter].color
+
   return (
     <div className="flex h-full flex-col">
       <ScreenTitle>Review:</ScreenTitle>
 
-      <div className="mt-2 flex-1 space-y-1.5 text-center">
-        <Field label="Your bet">{eth(slot.betAmount)} ETH</Field>
-        <Field label="Game size">{size} players</Field>
-        <p className="text-mint text-[13px] uppercase">Winning chance: {chance(size)}</p>
-        <p className="text-amber text-[13px] uppercase">Pot: {eth(BigInt(slot.betAmount) * BigInt(size))} ETH</p>
-        <p className="text-mint/60 text-[11px] uppercase">Winner takes {eth(payoutFor(slot.betAmount, size))} ETH after the 10% fee</p>
+      <div className="screen-scroll -mx-1 mt-2 min-h-0 flex-1 px-1 text-center">
+        <div className="grid grid-cols-2 gap-2">
+          <Field label="Your bet">{eth(slot.betAmount)} ETH</Field>
+          <Field label="Game size">{size} players</Field>
+        </div>
 
-        <div className="pt-1">
-          <p className="text-mint/80 text-[12px] uppercase">Your fighter</p>
-          <FighterSprite id={fighter} />
-          <div className="mt-1 flex items-center justify-center gap-2">
-            <button type="button" aria-label="Previous fighter" onClick={() => pick(-1)} className="text-mint p-1 hover:text-white">
-              <Icon name="back" size={18} />
-            </button>
-            <span
-              className="w-28 border-2 bg-black/50 py-1 text-[15px] font-bold uppercase"
-              style={{ borderColor: ROSTER[fighter].color, color: ROSTER[fighter].color }}
+        <dl className="mt-2 space-y-0.5 border-y border-white/10 py-1.5 text-[12px] uppercase">
+          <Row label="Winning chance" className="text-mint">
+            {chance(size)}
+          </Row>
+          <Row label="Pot" className="text-amber">
+            {eth(BigInt(slot.betAmount) * BigInt(size))} ETH
+          </Row>
+          <Row label="Winner takes (after fee)" className="text-white">
+            {eth(payoutFor(slot.betAmount, size))} ETH
+          </Row>
+        </dl>
+
+        <p className="text-mint/80 mt-2 text-[12px] uppercase">Your fighter</p>
+        <div className="flex items-center justify-center gap-3">
+          <button type="button" aria-label="Previous fighter" onClick={() => pick(-1)} className="text-mint p-2 hover:text-white">
+            <Icon name="back" size={20} />
+          </button>
+          <motion.div
+            drag="x"
+            dragSnapToOrigin
+            dragElastic={0.4}
+            dragConstraints={{ left: 0, right: 0 }}
+            onDragEnd={(_, { offset, velocity }) => {
+              if (Math.abs(offset.x) > 36 || Math.abs(velocity.x) > 400) pick(offset.x < 0 ? 1 : -1)
+            }}
+            className="flex w-32 cursor-grab touch-pan-y flex-col items-center active:cursor-grabbing"
+          >
+            <motion.div
+              key={fighter}
+              initial={{ x: direction * 28, opacity: 0 }}
+              animate={{ x: 0, opacity: 1 }}
+              transition={{ type: 'spring', stiffness: 500, damping: 30 }}
             >
+              <FighterSprite id={fighter} />
+            </motion.div>
+            <span className="mt-1 w-full border-2 bg-black/50 py-0.5 text-[14px] font-bold uppercase" style={{ borderColor: color, color }}>
               {ROSTER[fighter].name}
             </span>
-            <button type="button" aria-label="Next fighter" onClick={() => pick(1)} className="text-mint p-1 hover:text-white">
-              <Icon name="back" size={18} flip />
-            </button>
-          </div>
+          </motion.div>
+          <button type="button" aria-label="Next fighter" onClick={() => pick(1)} className="text-mint p-2 hover:text-white">
+            <Icon name="back" size={20} flip />
+          </button>
         </div>
       </div>
 
-      {short && (
-        <p className="text-amber mb-1 text-center text-[12px] leading-snug uppercase">
-          Not enough Sepolia ETH.{' '}
-          <a
-            href="https://cloud.google.com/application/web3/faucet/ethereum/sepolia"
-            target="_blank"
-            rel="noreferrer"
-            className="underline"
-          >
-            Get some free
-          </a>
-        </p>
-      )}
-      {join.error && <p className="text-pink mb-1 text-center text-[12px] leading-snug">{join.error}</p>}
+      <div className="shrink-0 pt-2">
+        {short && (
+          <p className="text-amber mb-1 text-center text-[12px] leading-snug uppercase">
+            Not enough Sepolia ETH.{' '}
+            <a
+              href="https://cloud.google.com/application/web3/faucet/ethereum/sepolia"
+              target="_blank"
+              rel="noreferrer"
+              className="underline"
+            >
+              Get some free
+            </a>
+          </p>
+        )}
+        {join.error && <p className="text-pink mb-1 text-center text-[12px] leading-snug">{join.error}</p>}
 
-      <PixelButton tone="solid" size="lg" className="w-full" disabled={join.busy || short} onClick={() => void giveItToMe()}>
-        {join.busy ? STATUS[join.status as keyof typeof STATUS] : isConnected ? 'Give it to me' : 'Connect wallet'}
-      </PixelButton>
-      <Link to="/play" className="text-mint/70 mt-2 self-center text-[13px] uppercase hover:text-white">
-        Change size
-      </Link>
+        <PixelButton tone="solid" size="lg" className="w-full" disabled={join.busy || short} onClick={() => void giveItToMe()}>
+          {join.busy ? STATUS[join.status as keyof typeof STATUS] : isConnected ? 'Give it to me' : 'Connect wallet'}
+        </PixelButton>
+        <Link to="/play" className="text-mint/70 mt-1.5 block text-center text-[12px] uppercase hover:text-white">
+          Change size
+        </Link>
+      </div>
+    </div>
+  )
+}
+
+function Row({ label, className, children }: { label: string; className: string; children: React.ReactNode }) {
+  return (
+    <div className="flex justify-between px-1">
+      <dt className="text-mint/70">{label}</dt>
+      <dd className={className}>{children}</dd>
     </div>
   )
 }
@@ -104,18 +144,17 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
   return (
     <div>
       <p className="text-mint/80 text-[12px] uppercase">{label}:</p>
-      <p className="border-mint mt-0.5 border-2 bg-[#0b3d24]/85 py-1 text-[16px] font-bold text-white uppercase">{children}</p>
+      <p className="border-mint mt-0.5 border-2 bg-[#0b3d24]/85 py-1 text-[14px] font-bold text-white uppercase">{children}</p>
     </div>
   )
 }
 
 function FighterSprite({ id }: { id: number }) {
   const { idle, color }: Fighter = ROSTER[id]
-  const height = 84
+  const height = 64
   return (
     <div
-      key={id}
-      className="sprite mx-auto mt-1"
+      className="sprite pointer-events-none"
       style={
         {
           width: (idle.frameW / idle.frameH) * height,

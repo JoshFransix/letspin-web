@@ -26,9 +26,14 @@ import tvHead from '../assets/scene/tv-head.webp'
 import wheel from '../assets/scene/wheel.webp'
 
 const byName = (files: Record<string, string>, prefix: string) =>
-  Object.fromEntries(Object.entries(files).map(([file, url]) => [file.slice(file.lastIndexOf(prefix) + prefix.length, -5), url]))
+  Object.fromEntries(
+    Object.entries(files).map(([file, url]) => [file.slice(file.lastIndexOf(prefix) + prefix.length, file.lastIndexOf('.')), url]),
+  )
 
-const icons = byName(import.meta.glob<string>('../assets/scene/icon-*.webp', { eager: true, import: 'default' }), 'icon-')
+const icons = byName(
+  import.meta.glob<string>(['../assets/scene/icon-*.webp', '../assets/icons/icon-*.svg'], { eager: true, import: 'default' }),
+  'icon-',
+)
 const covers = byName(import.meta.glob<string>('../assets/scene/cover-*.webp', { eager: true, import: 'default' }), 'cover-')
 
 export const art = {
