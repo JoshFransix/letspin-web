@@ -68,3 +68,15 @@ export interface Rect {
   w: number
   h: number
 }
+
+const warmed = new Set<string>()
+
+export function preload(urls: (string | undefined)[]) {
+  for (const url of urls) {
+    if (!url || warmed.has(url)) continue
+    warmed.add(url)
+    new Image().src = url
+  }
+}
+
+export const ARENA_ART = [art.wheel, art.pointer, art.podium, art.tvHead]

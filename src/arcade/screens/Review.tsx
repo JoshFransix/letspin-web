@@ -1,11 +1,12 @@
 import { motion } from 'motion/react'
-import { useState, type CSSProperties } from 'react'
+import { useEffect, useState, type CSSProperties } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router'
 import { useAccount, useBalance } from 'wagmi'
 import { lastCharacter, payoutFor, rememberCharacter } from '../../game/rooms'
 import { useLobby } from '../../hooks/queries'
 import { useJoinRoom } from '../../hooks/useJoinRoom'
 import { eth } from '../../lib/format'
+import { ARENA_ART, preload } from '../../scene/art'
 import { sfx } from '../fx'
 import { Icon } from '../Icon'
 import { useKeys } from '../keys'
@@ -24,6 +25,8 @@ export function Review() {
   const [fighter, setFighter] = useState(() => lastCharacter() ?? Math.floor(Math.random() * ROSTER.length))
   const [direction, setDirection] = useState(1)
   const join = useJoinRoom()
+
+  useEffect(() => preload([...ARENA_ART, ROSTER[fighter].win.src, ROSTER[fighter].avatar]), [fighter])
 
   const slot = lobby?.slots.find((candidate) => candidate.size === size)
   const short = slot !== undefined && balance !== undefined && balance.value < BigInt(slot.betAmount)

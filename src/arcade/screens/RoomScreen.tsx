@@ -7,7 +7,7 @@ import { useRoom } from '../../hooks/queries'
 import { useLeaveRoom, useRefundRoom } from '../../hooks/useRoomActions'
 import type { Room } from '../../lib/api'
 import { displayName, eth, etherscan, timeAgo } from '../../lib/format'
-import { art } from '../../scene/art'
+import { art, preload } from '../../scene/art'
 import { Arena } from '../Arena'
 import { crowd, sfx } from '../fx'
 import { fighter } from '../roster'
@@ -56,6 +56,10 @@ function RoomState({ room }: { room: Room }) {
   const [revealed, setRevealed] = useState(false)
   useRoomReactions(room)
 
+  useEffect(() => {
+    preload(room.players.flatMap(({ character }) => [fighter(character).win.src, fighter(character).avatar]))
+  }, [room.players])
+
   const stalled = room.phase === 'spinning' && isStalled(room)
   const panel =
     room.phase === 'waiting' ? (
@@ -81,7 +85,7 @@ function RoomState({ room }: { room: Room }) {
       <div className="relative min-h-0 flex-1">
         <Arena room={room} me={me} onReveal={() => setRevealed(true)} />
       </div>
-      <div className="relative h-[112px] shrink-0 overflow-hidden">
+      <div className="relative h-[120px] shrink-0 overflow-hidden">
         <AnimatePresence mode="wait">
           {panel && (
             <motion.div
@@ -113,7 +117,7 @@ function Waiting({ room, seated }: { room: Room; seated: boolean }) {
       </p>
       <Segments filled={room.playerCount} total={room.size} />
       <p className="text-mint/60 mt-1 text-center text-[11px] leading-snug uppercase">
-        {seated ? 'House players fill empty seats after about 20 seconds' : 'Spins the moment the last seat fills'}
+        {seated ? 'The house fills empty seats after 20s' : 'Spins the moment the last seat fills'}
       </p>
       <div className="mt-1.5">
         {seated ? (

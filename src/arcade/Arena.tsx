@@ -138,6 +138,8 @@ export function Arena({ room, me, onReveal }: ArenaProps) {
   })
   const highlighted = landed ? winnerSeat : phase === 'spinning' || winnerSeat !== null ? pointed : null
   const onTv = landed && winner ? winner : seats[pointed]
+  const tvWidth = W * (size >= 10 ? 0.2 : 0.24)
+  const podiumTop = cy + wheel / 2
 
   return (
     <div ref={ref} className="relative size-full overflow-hidden">
@@ -166,10 +168,17 @@ export function Arena({ room, me, onReveal }: ArenaProps) {
           })}
 
           {landed && winner && winnerSeat !== null && (
-            <Champion player={winner} from={spots[winnerSeat]} x={cx} y={cy} height={H * 0.5} mine={winner.address === me} />
+            <Champion
+              player={winner}
+              from={spots[winnerSeat]}
+              x={cx}
+              feet={podiumTop}
+              height={Math.min(H * 0.5, podiumTop - 6)}
+              you={winner.address === me}
+            />
           )}
 
-          <TvHead x={cx} width={W * (size >= 10 ? 0.2 : 0.24)} player={onTv} flashing={landed} />
+          <TvHead x={cx} width={tvWidth} player={onTv} away={landed} />
         </>
       )}
     </div>
@@ -279,21 +288,20 @@ function Champion({
   player,
   from,
   x,
-  y,
+  feet,
   height,
-  mine,
+  you,
 }: {
   player: Player
   from: { x: number; y: number }
   x: number
-  y: number
+  feet: number
   height: number
-  mine: boolean
+  you: boolean
 }) {
   const character = fighter(player.character)
   const { win } = character
   const w = (win.frameW / win.frameH) * height
-  const feet = y + height / 2
 
   return (
     <>
@@ -335,7 +343,15 @@ function Champion({
           } as CSSProperties
         }
       />
-      {mine && <YouTag x={x} y={feet - height - 18} />}
+      <motion.p
+        initial={{ opacity: 0, y: 6 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.35 }}
+        className={`absolute -translate-x-1/2 px-1 text-[11px] leading-4 font-bold whitespace-nowrap uppercase ${you ? 'bg-pink text-ink' : 'bg-black/75'}`}
+        style={{ left: x, top: feet + 4, color: you ? undefined : character.color }}
+      >
+        {you ? "It's you!" : displayName(player.nickname, player.address)}
+      </motion.p>
     </>
   )
 }
@@ -365,18 +381,22 @@ function OpenSeat({ x, y, height }: { x: number; y: number; height: number }) {
   )
 }
 
-function TvHead({ x, width, player, flashing }: { x: number; width: number; player: Player | null; flashing: boolean }) {
+function TvHead({ x, width, player, away }: { x: number; width: number; player: Player | null; away: boolean }) {
   const k = width / TV.frameW
   const height = TV.frameH * k
-  const top = -height * 0.42
   const { screen } = TV
   const character = player && fighter(player.character)
 
   return (
-    <div className="absolute z-10" style={{ left: x - width / 2, top, width, height }}>
+    <motion.div
+      className="absolute z-10"
+      style={{ left: x - width / 2, top: -height * 0.42, width, height }}
+      animate={{ y: away ? -height * 0.6 : 0, opacity: away ? 0 : 1 }}
+      transition={{ duration: 0.35, ease: 'easeIn' }}
+    >
       {character && (
         <div
-          className={`absolute overflow-hidden bg-[#120f1f] ${flashing ? 'animate-[blink_0.5s_steps(2,jump-none)_6]' : ''}`}
+          className="absolute overflow-hidden bg-[#120f1f]"
           style={{ left: screen.x * k, top: screen.y * k, width: screen.w * k, height: screen.h * k }}
         >
           <img src={character.avatar} alt="" className="mx-auto h-full" />
@@ -394,6 +414,6 @@ function TvHead({ x, width, player, flashing }: { x: number; width: number; play
           {displayName(player.nickname, player.address)}
         </p>
       )}
-    </div>
+    </motion.div>
   )
 }

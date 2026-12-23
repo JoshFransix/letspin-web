@@ -1,13 +1,17 @@
 import { motion } from 'motion/react'
+import { useEffect } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { useLobby } from '../../hooks/queries'
 import { eth } from '../../lib/format'
+import { ARENA_ART, preload } from '../../scene/art'
 import { PixelButton, ScreenTitle } from '../ui'
 import { chance } from './format'
 
 export function ChooseSize() {
   const navigate = useNavigate()
   const { data: lobby, isPending, isError } = useLobby()
+
+  useEffect(() => preload(ARENA_ART), [])
 
   return (
     <div className="flex h-full flex-col">
