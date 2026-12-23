@@ -18,6 +18,7 @@ import manifest from '../assets/scene/manifest.json'
 import marquee from '../assets/scene/marquee.webp'
 import panel from '../assets/scene/panel.webp'
 import playButton from '../assets/scene/play-button.webp'
+import podium from '../assets/scene/podium.webp'
 import pointer from '../assets/scene/pointer.webp'
 import screenInterior from '../assets/scene/screen-interior.webp'
 import sky from '../assets/scene/sky.webp'
@@ -45,6 +46,7 @@ export const art = {
   wheel,
   pointer,
   tvHead,
+  podium,
   gameWindow,
   lockedTape,
   playButton,

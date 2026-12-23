@@ -259,5 +259,131 @@
   "cover-flipside": {
     "w": 640,
     "h": 640
-  }
+  },
+  "cover-overdrive": {
+    "w": 640,
+    "h": 640
+  },
+  "characters": [
+    {
+      "id": 0,
+      "name": "volt",
+      "idle": {
+        "frameW": 109,
+        "frameH": 256
+      },
+      "win": {
+        "frameW": 168,
+        "frameH": 256
+      }
+    },
+    {
+      "id": 1,
+      "name": "hex",
+      "idle": {
+        "frameW": 126,
+        "frameH": 256
+      },
+      "win": {
+        "frameW": 189,
+        "frameH": 256
+      }
+    },
+    {
+      "id": 2,
+      "name": "brick",
+      "idle": {
+        "frameW": 130,
+        "frameH": 256
+      },
+      "win": {
+        "frameW": 184,
+        "frameH": 258
+      }
+    },
+    {
+      "id": 3,
+      "name": "nova",
+      "idle": {
+        "frameW": 117,
+        "frameH": 256
+      },
+      "win": {
+        "frameW": 157,
+        "frameH": 256
+      }
+    },
+    {
+      "id": 4,
+      "name": "jinx",
+      "idle": {
+        "frameW": 103,
+        "frameH": 256
+      },
+      "win": {
+        "frameW": 195,
+        "frameH": 258
+      }
+    },
+    {
+      "id": 5,
+      "name": "koi",
+      "idle": {
+        "frameW": 123,
+        "frameH": 256
+      },
+      "win": {
+        "frameW": 152,
+        "frameH": 256
+      }
+    },
+    {
+      "id": 6,
+      "name": "rust",
+      "idle": {
+        "frameW": 146,
+        "frameH": 256
+      },
+      "win": {
+        "frameW": 203,
+        "frameH": 260
+      }
+    },
+    {
+      "id": 7,
+      "name": "mamba",
+      "idle": {
+        "frameW": 162,
+        "frameH": 256
+      },
+      "win": {
+        "frameW": 173,
+        "frameH": 256
+      }
+    },
+    {
+      "id": 8,
+      "name": "glitch",
+      "idle": {
+        "frameW": 132,
+        "frameH": 256
+      },
+      "win": {
+        "frameW": 192,
+        "frameH": 256
+      }
+    },
+    {
+      "id": 9,
+      "name": "duke",
+      "idle": {
+        "frameW": 145,
+        "frameH": 256
+      },
+      "win": {
+        "frameW": 190,
+        "frameH": 258
+      }
+    }
+  ]
 }

@@ -430,6 +430,107 @@ async function batchTwo() {
   }
 }
 
+// Generated JPEGs keep a pale fringe after the flood fill; clear near-white pixels that touch transparency.
+function clearFringe(img, passes = 2) {
+  const { width, height, data } = img
+  for (let pass = 0; pass < passes; pass++) {
+    const clear = []
+    for (let y = 1; y < height - 1; y++) {
+      for (let x = 1; x < width - 1; x++) {
+        const i = at(img, x, y)
+        if (data[i + 3] === 0 || Math.min(data[i], data[i + 1], data[i + 2]) < 200) continue
+        if ([i - 4, i + 4, i - width * 4, i + width * 4].some((n) => data[n + 3] === 0)) clear.push(i)
+      }
+    }
+    for (const i of clear) data[i + 3] = 0
+  }
+}
+
+// Two poses side by side; split at the emptiest column near the middle so stray sparkles can't merge them.
+function splitPair(img) {
+  let best = Math.floor(img.width / 2)
+  let bestCount = Infinity
+  for (let x = Math.floor(img.width * 0.35); x < img.width * 0.65; x++) {
+    let count = 0
+    for (let y = 0; y < img.height; y++) if (img.data[at(img, x, y) + 3] >= 24) count++
+    if (count < bestCount) {
+      bestCount = count
+      best = x
+    }
+  }
+  return [crop(img, { x: 0, y: 0, w: best, h: img.height }), crop(img, { x: best, y: 0, w: img.width - best, h: img.height })]
+}
+
+const CHARACTER_HEIGHT = 256
+
+async function characters() {
+  const sources = files
+    .map((file) => file.match(/^6(\d)-([a-z]+)-(idle|win)\./))
+    .filter(Boolean)
+    .map(([file, id, name, pose]) => ({ file, id: Number(id), name, pose }))
+  const roster = []
+
+  for (const id of [...new Set(sources.map((source) => source.id))].sort()) {
+    const poses = {}
+    for (const pose of ['idle', 'win']) {
+      const source = sources.find((candidate) => candidate.id === id && candidate.pose === pose)
+      if (!source) throw new Error(`Character ${id} is missing its ${pose} image`)
+      const img = await load(source.file.slice(0, 3) + source.name + '-' + pose)
+      if (img.data[3] > 0) {
+        floodBackground(img, 60)
+        clearFringe(img)
+      }
+      const frames = splitPair(img).map((half) => crop(half, bbox(half, 64)))
+      poses[pose] = { name: source.name, frames }
+    }
+
+    const scale = CHARACTER_HEIGHT / Math.max(...poses.idle.frames.map((frame) => frame.height))
+    const entry = { id, name: poses.idle.name }
+    for (const pose of ['idle', 'win']) {
+      const frames = poses[pose].frames
+      const cellW = Math.max(...frames.map((frame) => frame.width))
+      const cellH = Math.max(...frames.map((frame) => frame.height))
+      const sheet = { width: cellW * 2, height: cellH, data: Buffer.alloc(cellW * 2 * cellH * 4) }
+      frames.forEach((frame, i) => {
+        const ox = i * cellW + Math.floor((cellW - frame.width) / 2)
+        const oy = cellH - frame.height
+        for (let row = 0; row < frame.height; row++) {
+          frame.data.copy(sheet.data, ((oy + row) * sheet.width + ox) * 4, at(frame, 0, row), at(frame, frame.width, row))
+        }
+      })
+      const frameW = Math.round(cellW * scale)
+      const frameH = Math.round(cellH * scale)
+      await toSharp(sheet)
+        .resize(frameW * 2, frameH, { kernel: 'lanczos3' })
+        .webp({ quality: 88, alphaQuality: 100 })
+        .toFile(path.join(OUT, `char-${entry.name}-${pose}.webp`))
+      entry[pose] = { frameW, frameH }
+    }
+
+    const first = poses.idle.frames[0]
+    const top = Math.floor(first.height * 0.32)
+    let sum = 0
+    let count = 0
+    for (let y = 0; y < top; y++) {
+      for (let x = 0; x < first.width; x++) {
+        if (first.data[at(first, x, y) + 3] >= 64) {
+          sum += x
+          count++
+        }
+      }
+    }
+    const side = Math.min(first.width, Math.round(first.height * 0.42))
+    const left = Math.max(0, Math.min(first.width - side, Math.round(sum / count - side / 2)))
+    await toSharp(crop(first, { x: left, y: 0, w: side, h: side }))
+      .resize(96, 96, { kernel: 'lanczos3' })
+      .webp({ quality: 90, alphaQuality: 100 })
+      .toFile(path.join(OUT, `avatar-${entry.name}.webp`))
+    roster.push(entry)
+  }
+
+  manifest.characters = roster
+}
+
 async function screenParts() {
   if (files.some((file) => file.startsWith('30-'))) await save('screen-interior', await load('30-'))
   if (files.some((file) => file.startsWith('31-'))) {
@@ -446,6 +547,7 @@ await marquee()
 await controls()
 await screenParts()
 await batchTwo()
+await characters()
 
 writeFileSync(path.join(OUT, 'manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`)
 console.log(JSON.stringify(manifest, null, 2))
