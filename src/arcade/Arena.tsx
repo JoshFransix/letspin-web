@@ -1,11 +1,4 @@
-import {
-  animate,
-  motion,
-  useMotionValue,
-  useMotionValueEvent,
-  useReducedMotion,
-  type AnimationPlaybackControls,
-} from 'motion/react'
+import { animate, motion, useMotionValue, useMotionValueEvent, useReducedMotion, type AnimationPlaybackControls } from 'motion/react'
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import type { Player, Room } from '../lib/api'
 import { displayName } from '../lib/format'
@@ -355,7 +348,7 @@ function YouTag({ x, y }: { x: number; y: number }) {
       animate={{ y: [0, -4, 0] }}
       transition={{ duration: 0.8, repeat: Infinity }}
     >
-      <span className="bg-pink px-1 text-[10px] leading-4 font-bold whitespace-nowrap text-ink">IT'S YOU</span>
+      <span className="bg-pink text-ink px-1 text-[10px] leading-4 font-bold whitespace-nowrap">IT'S YOU</span>
       <span className="border-t-pink size-0 border-x-4 border-t-[5px] border-x-transparent" />
     </motion.div>
   )
