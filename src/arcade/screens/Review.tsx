@@ -8,6 +8,7 @@ import { useJoinRoom } from '../../hooks/useJoinRoom'
 import { eth } from '../../lib/format'
 import { sfx } from '../fx'
 import { Icon } from '../Icon'
+import { useKeys } from '../keys'
 import { ROSTER, type Fighter } from '../roster'
 import { PixelButton, ScreenTitle } from '../ui'
 import { chance } from './format'
@@ -25,10 +26,8 @@ export function Review() {
   const join = useJoinRoom()
 
   const slot = lobby?.slots.find((candidate) => candidate.size === size)
-  if (lobby && !slot) return <Navigate to="/play" replace />
-  if (!slot) return null
+  const short = slot !== undefined && balance !== undefined && balance.value < BigInt(slot.betAmount)
 
-  const short = balance !== undefined && balance.value < BigInt(slot.betAmount)
   const pick = (step: number) => {
     sfx.move()
     setDirection(step)
@@ -36,7 +35,7 @@ export function Review() {
   }
 
   async function giveItToMe() {
-    if (!slot) return
+    if (!slot || join.busy || short) return
     rememberCharacter(fighter)
     const roomId = await join.execute(size, slot.betAmount, fighter)
     if (roomId) {
@@ -46,6 +45,11 @@ export function Review() {
       sfx.error()
     }
   }
+
+  useKeys({ ArrowLeft: () => pick(-1), ArrowRight: () => pick(1), Enter: () => void giveItToMe() })
+
+  if (lobby && !slot) return <Navigate to="/play" replace />
+  if (!slot) return null
 
   const color = ROSTER[fighter].color
 

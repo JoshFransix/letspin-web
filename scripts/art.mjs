@@ -112,9 +112,30 @@ function crop(img, { x, y, w, h }) {
 
 const toSharp = (img) => sharp(img.data, { raw: { width: img.width, height: img.height, channels: 4 } })
 
+// Files are shrunk to what the largest screens actually draw; the manifest keeps native sizes, which layout relies on.
+const ENCODE = {
+  sky: { quality: 80 },
+  'city-mid': { quality: 82 },
+  'city-near': { quality: 82 },
+  fan: { scale: 0.6, quality: 85 },
+  'screen-interior': { scale: 0.6, quality: 70 },
+  wheel: { scale: 0.5, quality: 88 },
+  pointer: { scale: 0.6 },
+  'tv-head': { scale: 0.5 },
+  podium: { scale: 0.6 },
+  'game-window': { scale: 0.6 },
+  'locked-tape': { scale: 0.6, quality: 85 },
+  'play-button': { scale: 0.6 },
+  panel: { quality: 85 },
+  marquee: { quality: 88 },
+}
+
 async function save(name, img) {
-  await toSharp(img)
-    .webp({ nearLossless: true, quality: 60, effort: 6 })
+  const { scale = 1, quality } = ENCODE[name] ?? (name.startsWith('haze-') || name.startsWith('crowd-') ? { quality: 82 } : {})
+  let pipeline = toSharp(img)
+  if (scale !== 1) pipeline = pipeline.resize(Math.round(img.width * scale), Math.round(img.height * scale), { kernel: 'lanczos3' })
+  await pipeline
+    .webp(quality ? { quality, alphaQuality: 90, effort: 6 } : { nearLossless: true, quality: 60, effort: 6 })
     .toFile(path.join(OUT, `${name}.webp`))
   manifest[name] = { ...(manifest[name] ?? {}), w: img.width, h: img.height }
 }

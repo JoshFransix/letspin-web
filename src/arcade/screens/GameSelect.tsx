@@ -1,10 +1,11 @@
 import { AnimatePresence, motion } from 'motion/react'
-import { useEffect, useState, type CSSProperties } from 'react'
+import { useState, type CSSProperties } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { art, manifest } from '../../scene/art'
 import { sfx } from '../fx'
 import { GAMES, type ArcadeGame } from '../games'
 import { Icon } from '../Icon'
+import { useKeys } from '../keys'
 
 const WINDOW = manifest['game-window']
 const PLAY = manifest['play-button']
@@ -26,15 +27,7 @@ export function GameSelect() {
     setParams(next.slug === 'letspin' ? {} : { game: next.slug }, { replace: true })
   }
 
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'ArrowLeft') go(-1)
-      if (event.key === 'ArrowRight') go(1)
-      if (event.key === 'Enter' && !game.locked) start()
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  })
+  useKeys({ ArrowLeft: () => go(-1), ArrowRight: () => go(1), Enter: () => !game.locked && start() })
 
   function start() {
     sfx.start()

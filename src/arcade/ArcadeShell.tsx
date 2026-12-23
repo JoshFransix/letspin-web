@@ -1,5 +1,5 @@
 import { useAppKit } from '@reown/appkit/react'
-import { AnimatePresence } from 'motion/react'
+import { AnimatePresence, MotionConfig } from 'motion/react'
 import { useEffect, useState } from 'react'
 import { useLocation, useOutlet, useRoutes } from 'react-router'
 import { art } from '../scene/art'
@@ -34,6 +34,17 @@ export function ArcadeShell() {
 
   useEffect(unlockAudioOnGesture, [])
 
+  useEffect(() => {
+    if (!railOpen && !menuOpen) return
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return
+      setRailOpen(false)
+      setMenuAt(null)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [railOpen, menuOpen])
+
   function press(button: CabinetButton) {
     if (button === 'menu') {
       if (desktop) setRailOpen((value) => !value)
@@ -44,7 +55,7 @@ export function ArcadeShell() {
   }
 
   return (
-    <>
+    <MotionConfig reducedMotion="user">
       <ArcadeScene
         onButton={press}
         aside={<SideRail open={railOpen} onToggle={() => setRailOpen((value) => !value)} />}
@@ -69,6 +80,6 @@ export function ArcadeShell() {
           </DesktopModal>
         )}
       </AnimatePresence>
-    </>
+    </MotionConfig>
   )
 }

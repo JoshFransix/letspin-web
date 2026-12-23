@@ -11,6 +11,9 @@ export function MenuScreen({ onPick }: { onPick: () => void }) {
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -12 }}
       transition={{ duration: 0.18 }}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Menu"
       className="screen-scroll absolute inset-0 z-20 bg-[#05030b]/95 p-3"
     >
       <div className="border-mint/80 border-2">
