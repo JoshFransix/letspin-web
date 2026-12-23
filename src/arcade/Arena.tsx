@@ -18,7 +18,7 @@ const SCAN_SPEED = 24
 const MIN_LANDING_TRAVEL = 3.5 * 360
 // The curve's opening slope is 2, so a landing lasting travel * 2 / SPIN_SPEED seconds starts at exactly SPIN_SPEED.
 const LANDING_EASE = [0.3, 0.6, 0.25, 1] as const
-const CHARACTER_SCALE: Record<number, number> = { 2: 0.27, 3: 0.24, 5: 0.2, 10: 0.145 }
+const CHARACTER_SCALE: Record<number, number> = { 2: 0.33, 3: 0.29, 5: 0.23, 10: 0.16 }
 
 const POINTER = manifest.pointer
 const TV = manifest['tv-head']
@@ -133,14 +133,15 @@ export function Arena({ room, me, onReveal }: ArenaProps) {
 
   const seats = Array.from({ length: size }, (_, seat) => room.players.find((player) => player.seat === seat) ?? null)
   const charH = H * (CHARACTER_SCALE[size] ?? 0.15)
+  const wheel = Math.min(W * 0.42, H * 0.34)
   const cx = W / 2
-  const cy = H * 0.47
-  const rx = W * (size >= 10 ? 0.41 : 0.37)
-  const ry = H * 0.27
-  const wheel = Math.min(W * 0.4, H * 0.3)
+  const rx = W * (size >= 10 ? 0.4 : 0.36)
+  const ry = wheel / 2 + charH / 2 + H * 0.03
+  const cy = H - ry - charH / 2 - H * 0.03
+  // Spots are feet positions; the ellipse runs through each character's middle so the ring hugs the wheel.
   const spots = seats.map((_, seat) => {
     const angle = (seatAngle(seat, size) * Math.PI) / 180
-    return { x: cx + rx * Math.sin(angle), y: cy - ry * Math.cos(angle) }
+    return { x: cx + rx * Math.sin(angle), y: cy - ry * Math.cos(angle) + charH / 2 }
   })
   const highlighted = landed ? winnerSeat : phase === 'spinning' || winnerSeat !== null ? pointed : null
   const onTv = landed && winner ? winner : seats[pointed]
@@ -150,7 +151,7 @@ export function Arena({ room, me, onReveal }: ArenaProps) {
       {W > 0 && (
         <>
           {spots.map((spot, seat) => (
-            <Podium key={seat} x={spot.x} y={spot.y} width={charH * 0.42} floor={H} lit={highlighted === seat} />
+            <Podium key={seat} x={spot.x} y={spot.y} width={charH * 0.5} floor={H} lit={highlighted === seat} />
           ))}
 
           <Wheel x={cx} y={cy} size={wheel} rotation={rotation} />
@@ -165,11 +166,15 @@ export function Arena({ room, me, onReveal }: ArenaProps) {
                 x={spot.x}
                 y={spot.y}
                 height={charH}
-                state={landed ? (seat === winnerSeat ? 'winner' : 'loser') : highlighted === seat ? 'pointed' : 'idle'}
-                mine={player.address === me && (!landed || seat === winnerSeat)}
+                state={landed ? (seat === winnerSeat ? 'hidden' : 'loser') : highlighted === seat ? 'pointed' : 'idle'}
+                mine={player.address === me && !landed}
               />
             )
           })}
+
+          {landed && winner && winnerSeat !== null && (
+            <Champion player={winner} from={spots[winnerSeat]} x={cx} y={cy} height={H * 0.5} mine={winner.address === me} />
+          )}
 
           <TvHead x={cx} width={W * (size >= 10 ? 0.2 : 0.24)} player={onTv} flashing={landed} />
         </>
@@ -225,7 +230,7 @@ function Wheel({ x, y, size, rotation }: { x: number; y: number; size: number; r
   )
 }
 
-type CharacterState = 'idle' | 'pointed' | 'winner' | 'loser'
+type CharacterState = 'idle' | 'pointed' | 'hidden' | 'loser'
 
 function Character({
   player,
@@ -243,67 +248,116 @@ function Character({
   mine: boolean
 }) {
   const character = fighter(player.character)
-  const pose = state === 'winner' ? character.win : character.idle
-  const scale = height / character.idle.frameH
-  const w = pose.frameW * scale
-  const h = pose.frameH * scale
+  const { idle } = character
+  const scale = height / idle.frameH
+  const w = idle.frameW * scale
   const style = {
     left: x - w / 2,
-    top: y - h + 2,
+    top: y - height + 2,
     width: w,
-    height: h,
-    backgroundImage: `url(${pose.src})`,
+    height,
+    backgroundImage: `url(${idle.src})`,
     imageRendering: 'auto',
     '--frames': 2,
-    '--duration': state === 'winner' ? '0.45s' : '1.1s',
+    '--duration': '1.1s',
     filter:
-      state === 'pointed' || state === 'winner'
+      state === 'pointed'
         ? `drop-shadow(0 0 ${height * 0.08}px ${character.color}) brightness(1.15)`
         : state === 'loser'
-          ? 'brightness(0.45) saturate(0.6)'
+          ? 'brightness(0.4) saturate(0.5)'
           : undefined,
   } as CSSProperties
 
   return (
     <>
-      {state === 'winner' && (
-        <motion.div
-          className="pointer-events-none absolute top-0"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: [0.5, 0.85, 0.5] }}
-          transition={{ duration: 1.6, repeat: Infinity }}
-          style={{
-            left: x - height * 0.7,
-            width: height * 1.4,
-            height: y,
-            background: `linear-gradient(to bottom, transparent, ${character.color}55)`,
-            clipPath: 'polygon(40% 0, 60% 0, 100% 100%, 0 100%)',
-          }}
-        />
-      )}
       <motion.div
         className="sprite absolute"
         style={style}
         initial={{ y: -height, opacity: 0 }}
-        animate={{ y: state === 'winner' ? [0, -height * 0.12, 0] : 0, opacity: 1, scale: state === 'winner' ? 1.15 : 1 }}
-        transition={
-          state === 'winner'
-            ? { y: { duration: 0.5, repeat: Infinity }, scale: { type: 'spring', stiffness: 300, damping: 12 } }
-            : { type: 'spring', stiffness: 380, damping: 18 }
+        animate={{ y: 0, opacity: state === 'hidden' ? 0 : 1 }}
+        transition={{ type: 'spring', stiffness: 380, damping: 18 }}
+      />
+      {mine && <YouTag x={x} y={y - height - height * 0.3} />}
+    </>
+  )
+}
+
+function Champion({
+  player,
+  from,
+  x,
+  y,
+  height,
+  mine,
+}: {
+  player: Player
+  from: { x: number; y: number }
+  x: number
+  y: number
+  height: number
+  mine: boolean
+}) {
+  const character = fighter(player.character)
+  const { win } = character
+  const w = (win.frameW / win.frameH) * height
+  const feet = y + height / 2
+
+  return (
+    <>
+      <motion.div
+        className="pointer-events-none absolute inset-0"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        style={{ background: `radial-gradient(ellipse 45% 55% at 50% 55%, ${character.color}40, transparent 70%), rgb(0 0 0 / 0.45)` }}
+      />
+      <motion.div
+        className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: [0.45, 0.8, 0.45] }}
+        transition={{ duration: 1.6, repeat: Infinity }}
+        style={{
+          width: w * 1.6,
+          height: feet,
+          background: `linear-gradient(to bottom, transparent, ${character.color}66)`,
+          clipPath: 'polygon(42% 0, 58% 0, 100% 100%, 0 100%)',
+        }}
+      />
+      <motion.div
+        className="sprite absolute"
+        initial={{ x: from.x - x, y: from.y - feet, scale: 0.3 }}
+        animate={{ x: 0, y: 0, scale: 1 }}
+        transition={{ type: 'spring', stiffness: 160, damping: 16 }}
+        style={
+          {
+            left: x - w / 2,
+            top: feet - height,
+            width: w,
+            height,
+            originY: 1,
+            backgroundImage: `url(${win.src})`,
+            imageRendering: 'auto',
+            filter: `drop-shadow(0 0 10px ${character.color})`,
+            '--frames': 2,
+            '--duration': '0.45s',
+          } as CSSProperties
         }
       />
-      {mine && (
-        <motion.div
-          className="pointer-events-none absolute flex -translate-x-1/2 flex-col items-center"
-          style={{ left: x, top: y - h - height * 0.32 }}
-          animate={{ y: [0, -4, 0] }}
-          transition={{ duration: 0.8, repeat: Infinity }}
-        >
-          <span className="bg-pink px-1 text-[10px] leading-4 font-bold whitespace-nowrap text-[#0a0812]">IT'S YOU</span>
-          <span className="border-t-pink size-0 border-x-4 border-t-[5px] border-x-transparent" />
-        </motion.div>
-      )}
+      {mine && <YouTag x={x} y={feet - height - 18} />}
     </>
+  )
+}
+
+function YouTag({ x, y }: { x: number; y: number }) {
+  return (
+    <motion.div
+      className="pointer-events-none absolute z-20 flex -translate-x-1/2 flex-col items-center"
+      style={{ left: x, top: y }}
+      animate={{ y: [0, -4, 0] }}
+      transition={{ duration: 0.8, repeat: Infinity }}
+    >
+      <span className="bg-pink px-1 text-[10px] leading-4 font-bold whitespace-nowrap text-ink">IT'S YOU</span>
+      <span className="border-t-pink size-0 border-x-4 border-t-[5px] border-x-transparent" />
+    </motion.div>
   )
 }
 

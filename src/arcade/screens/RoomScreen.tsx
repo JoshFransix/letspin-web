@@ -80,15 +80,17 @@ function RoomState({ room }: { room: Room }) {
       </p>
       <div className="relative min-h-0 flex-1">
         <Arena room={room} me={me} onReveal={() => setRevealed(true)} />
+      </div>
+      <div className="relative h-[112px] shrink-0 overflow-hidden">
         <AnimatePresence mode="wait">
           {panel && (
             <motion.div
               key={`${room.phase}-${revealed}-${stalled}`}
-              initial={{ y: 24, opacity: 0 }}
+              initial={{ y: 16, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
-              exit={{ y: 24, opacity: 0 }}
-              transition={{ duration: 0.25 }}
-              className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/85 to-transparent px-1 pt-6"
+              exit={{ y: -16, opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              className="flex h-full flex-col justify-center"
             >
               {panel}
             </motion.div>

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type CSSProperties } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router'
 import { useAccount, useBalance } from 'wagmi'
 import { lastCharacter, payoutFor, rememberCharacter } from '../../game/rooms'
@@ -7,7 +7,7 @@ import { useJoinRoom } from '../../hooks/useJoinRoom'
 import { eth } from '../../lib/format'
 import { sfx } from '../fx'
 import { Icon } from '../Icon'
-import { ROSTER } from '../roster'
+import { ROSTER, type Fighter } from '../roster'
 import { PixelButton, ScreenTitle } from '../ui'
 import { chance } from './format'
 
@@ -57,6 +57,7 @@ export function Review() {
 
         <div className="pt-1">
           <p className="text-mint/80 text-[12px] uppercase">Your fighter</p>
+          <FighterSprite id={fighter} />
           <div className="mt-1 flex items-center justify-center gap-2">
             <button type="button" aria-label="Previous fighter" onClick={() => pick(-1)} className="text-mint p-1 hover:text-white">
               <Icon name="back" size={18} />
@@ -105,5 +106,27 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
       <p className="text-mint/80 text-[12px] uppercase">{label}:</p>
       <p className="border-mint mt-0.5 border-2 bg-[#0b3d24]/85 py-1 text-[16px] font-bold text-white uppercase">{children}</p>
     </div>
+  )
+}
+
+function FighterSprite({ id }: { id: number }) {
+  const { idle, color }: Fighter = ROSTER[id]
+  const height = 84
+  return (
+    <div
+      key={id}
+      className="sprite mx-auto mt-1"
+      style={
+        {
+          width: (idle.frameW / idle.frameH) * height,
+          height,
+          backgroundImage: `url(${idle.src})`,
+          imageRendering: 'auto',
+          filter: `drop-shadow(0 0 6px ${color}88)`,
+          '--frames': 2,
+          '--duration': '1.1s',
+        } as CSSProperties
+      }
+    />
   )
 }

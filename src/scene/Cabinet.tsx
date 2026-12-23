@@ -3,7 +3,7 @@ import { sfx } from '../arcade/fx'
 import { art, manifest, type Rect } from './art'
 
 const BUTTON_W = 84
-const JOYSTICK_W = 92
+const JOYSTICK_W = 78
 
 export type CabinetButton = 'menu' | 'wallet' | 'faq'
 const BUTTONS: CabinetButton[] = ['menu', 'wallet', 'faq']
