@@ -23,7 +23,7 @@ createAppKit({
     name: "Let'spin",
     description: 'A multiplayer wheel game settled on-chain.',
     url: window.location.origin,
-    icons: [`${window.location.origin}/icon.svg`],
+    icons: [`${window.location.origin}/icon.png`],
   },
   // Embedded smart accounts would route bets through a bundler; plain EOAs pay the exact bet directly.
   defaultAccountTypes: { eip155: 'eoa' },
